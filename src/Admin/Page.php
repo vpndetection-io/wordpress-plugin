@@ -143,9 +143,7 @@ final class Page
         if ($where && is_array($lookup) && Diagnostics::needsOwner((string) $lookup['kind'])) {
             $failClosed = (bool) $this->plugin->settings->get('fail_closed');
             $message = match ((string) $lookup['kind']) {
-                'quota_exceeded' => $failClosed
-                    ? __('VPNDetection: this site has used its allowance of checks, so visitors are being refused until it resets.', 'vpndetection')
-                    : __('VPNDetection: this site has used its allowance of checks, so visitors are let through unchecked until it resets.', 'vpndetection'),
+                'quota_exceeded' => $this->spentMessage($this->plugin->settings->apiKey() === null, $failClosed),
                 default => __('VPNDetection refused this site\'s API key, so visitors are not being checked. Connect again, or check the key in the console.', 'vpndetection'),
             };
             printf('<div class="notice notice-error"><p>%s</p></div>', esc_html($message));
@@ -164,6 +162,16 @@ final class Page
                 esc_html__('Set it up', 'vpndetection'),
             );
         }
+    }
+
+    private function spentMessage(bool $keyless, bool $failClosed): string
+    {
+        return match (true) {
+            $keyless && $failClosed => __('VPNDetection: this site\'s checks without an API key are used up for today, so visitors are being refused until 00:00 UTC. Connect a free VPNDetection account in Settings > VPNDetection to keep checking.', 'vpndetection'),
+            $keyless => __('VPNDetection: this site\'s checks without an API key are used up for today, so visitors are let through unchecked until 00:00 UTC. Connect a free VPNDetection account in Settings > VPNDetection to keep checking.', 'vpndetection'),
+            $failClosed => __('VPNDetection: this site has used its allowance of checks, so visitors are being refused until it resets.', 'vpndetection'),
+            default => __('VPNDetection: this site has used its allowance of checks, so visitors are let through unchecked until it resets.', 'vpndetection'),
+        };
     }
 
     public function render(): void

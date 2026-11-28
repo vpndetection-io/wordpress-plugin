@@ -46,6 +46,7 @@ MAIL=5.6.7.9
 GOOGLEBOT=66.249.66.1
 YANDEXBOT=5.255.253.1
 CLEAN=81.2.69.142
+SPENT=81.2.69.150
 GOOGLEBOT_AGENT='Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
 MESSAGE="which this site does not allow"
 
@@ -340,6 +341,10 @@ check_not "a spent allowance lets visitors through" "$(visit "$CLEAN" http://wp/
 check "  ... and tells the site owner" "$(wp option get vpndetection_diagnostics --format=json)" '"kind":"quota_exceeded"'
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"fail_closed\":true}"
 check "failing closed refuses them" "$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
+wp option delete vpndetection_api_key > /dev/null
+settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"fail_closed\":false}"
+check_not "a spent day without a key lets visitors through" "$(visit "$SPENT" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
+check "  ... and tells the site owner to connect a free account" "$(visit "$CLEAN" -b /tmp/vpnd-admin 'http://wp/wp-admin/options-general.php?page=vpndetection')" "without an API key are used up for today, so visitors are let through unchecked until 00:00 UTC\\. Connect a free VPNDetection account"
 wp option update vpndetection_api_key max-key > /dev/null
 
 echo "==> the answer cache"

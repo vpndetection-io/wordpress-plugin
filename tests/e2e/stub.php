@@ -82,6 +82,9 @@ if ($path === '/api/v1/entitlement') {
 if ($key === 'spent-key') {
     reply(429, ['error' => 'quota exceeded']);
 }
+if ($key === '' && $path === '/81.2.69.150') {
+    reply(429, ['error' => 'lookups without an API key are used up for today']);
+}
 
 $ip = ltrim($path, '/');
 $location = [
