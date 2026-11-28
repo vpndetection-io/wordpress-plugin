@@ -182,6 +182,7 @@ if ($agent !== '') {
 if ($key === 'free-key') {
     reply(200, $paid + ['trial_expired' => false]);
 }
+// The API's basics carry no `is_vpn`, which the bundled SDK still requires, so this answer keeps it.
 if ($key === 'day-spent') {
     reply(200, $keyless + ['trial_expired' => true]);
 }

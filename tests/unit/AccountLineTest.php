@@ -46,10 +46,11 @@ final class AccountLineTest extends TestCase
         );
     }
 
-    public function testASpentDayGoesOnWithTheCoreSignalsUntilTheReset(): void
+    /** Past them come the basics, which carry no VPN signal. */
+    public function testASpentDayGoesOnWithTorRelaysAndCountriesAloneUntilTheReset(): void
     {
         $this->assertSame(
-            'Today\'s checks with every signal are used, so checks go on with the core signals until 00:00.',
+            'Today\'s checks with every signal are used, so checks go on with Tor, relays and countries alone until 00:00.',
             $this->line($this->account('free', 600, 600, '2026-11-29T00:00:00Z')),
         );
     }
