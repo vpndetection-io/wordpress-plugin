@@ -7,6 +7,7 @@ namespace VPNDetection\WordPress;
 use InvalidArgumentException;
 use VPNDetection\WordPress\Vendor\VPNDetection\Bogon;
 use VPNDetection\WordPress\Vendor\VPNDetection\Client;
+use VPNDetection\WordPress\Vendor\VPNDetection\ErrorKind;
 use VPNDetection\WordPress\Vendor\VPNDetection\Middleware\Condition;
 use VPNDetection\WordPress\Vendor\VPNDetection\Middleware\Core;
 use VPNDetection\WordPress\Vendor\VPNDetection\Middleware\Options as MiddlewareOptions;
@@ -268,6 +269,7 @@ final class Detector
                 onMissingField: 'ignore',
                 onWarn: static function (): void {
                 },
+                onError: $this->diagnostics->logCapped(...),
             ),
             static fn (): string => $ip,
         );
@@ -276,10 +278,14 @@ final class Detector
             $this->claims()->note($ip, $agent, $lookup->result->userAgent?->verdict);
         }
         if ($lookup === null || $lookup->result === null) {
-            if ($lookup?->error !== null) {
-                $this->diagnostics->lookupFailed($lookup->error);
+            $error = $lookup?->error;
+            // A capped answer comes as quota_exceeded holding the basics, a keyless day spent without.
+            if ($error !== null && $error->kind === ErrorKind::QuotaExceeded && $error->result !== null) {
+                $this->diagnostics->capReached();
+            } elseif ($error !== null) {
+                $this->diagnostics->lookupFailed($error);
             }
-            return new Visit($ip, error: $lookup?->error);
+            return new Visit($ip, error: $error);
         }
         // A failure the settings are still showing is over once a lookup answers; one younger than
         // five minutes stays, so a flapping API costs a write every few minutes, not every request.
@@ -287,9 +293,7 @@ final class Detector
         if ($failed !== null && $failed < time() - 5 * MINUTE_IN_SECONDS) {
             $this->diagnostics->clear('lookup');
         }
-        if ($lookup->result->capReached === true) {
-            $this->diagnostics->capReached();
-        } elseif (isset($this->diagnostics->recent()['cap'])) {
+        if (isset($this->diagnostics->recent()['cap'])) {
             $this->diagnostics->clear('cap');
         }
         $asn = $lookup->result->asn?->asn ?? 0;
@@ -305,10 +309,6 @@ final class Detector
      */
     private function notePlanGaps(array $signals, int $minHits, Result $result, array $countries): void
     {
-        // Past the overage cap the plan still answers them; the cap note says why they are missing.
-        if ($result->capReached === true) {
-            return;
-        }
         $gaps = [];
         foreach ($signals as $signal) {
             $one = Signals::one($signal, $minHits, $result, $countries);

@@ -44,6 +44,7 @@ Connecting takes one click: sign in on vpndetection.io in the tab that opens and
 
 * It checks only the areas you turn on, and asks about each address at most once every six hours.
 * If VPNDetection can't be reached within 2.5 seconds, the visitor is let through. You can choose to refuse them instead.
+* Once your organization's checks with every signal are used, a free key's for the day or a paid plan's for its period, checks fail the same way until they reset, and the Dashboard says so.
 * It works with page caches. A cached page is checked from the visitor's browser, or you can keep protected pages out of the cache so the server checks every visit. A refusal is never cached.
 * Google's, Bing's, Apple's and DuckDuckGo's crawlers are never refused from your pages, though they crawl from cloud addresses. On a paid plan or a free key's full answers, neither is any other search engine's crawler whose operator vouches for its address.
 * It finds the visitor's real address behind Cloudflare, a load balancer or another proxy, and believes a forwarding header only from the proxy that writes it.

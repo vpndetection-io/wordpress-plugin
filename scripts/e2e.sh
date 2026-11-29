@@ -207,8 +207,12 @@ settings "{\"signals\":[\"vpn\",\"resproxy\"],\"areas\":$(areas login block)}"
 out="$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
 check_not "a free-plan key past the day's full answers cannot block residential proxies" "$out" "$MESSAGE"
 check_not "  ... nor VPNs, which its answers then lack" "$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')" "$MESSAGE"
-check "  ... and the settings say so of both" "$(wp option get vpndetection_diagnostics --format=json)" '"gaps":\{"signals":\["resproxy","vpn"\]'
-check "  ... and its account card says checks go on with Tor, relays and countries alone until the reset" "$(visit "$CLEAN" -b /tmp/vpnd-admin 'http://wp/wp-admin/options-general.php?page=vpndetection')" "Today&#039;s checks with every signal are used, so checks go on with Tor, relays and countries alone until "
+diag="$(wp option get vpndetection_diagnostics --format=json)"
+check "  ... and the settings say the day's full answers are why" "$diag" '"cap":\{'
+check_not "  ... not that the plan lacks them" "$diag" '"gaps"'
+check "  ... on the Dashboard too, until the day resets" "$(visit "$CLEAN" -b /tmp/vpnd-admin http://wp/wp-admin/index.php)" "today&#039;s checks with every signal are used, so visitors are let through unchecked"
+check "  ... and its account card says visitors are let through unchecked until the reset" "$(visit "$CLEAN" -b /tmp/vpnd-admin 'http://wp/wp-admin/options-general.php?page=vpndetection')" "Today&#039;s checks with every signal are used, so visitors are let through unchecked until "
+check "  ... and PHP's error log names quota_exceeded once a minute, not once a check" "$(docker logs "${run}-wp" 2>&1 | grep -c '\[vpndetection\] error: quota_exceeded')" '^1$'
 wp option update vpndetection_api_key max-key > /dev/null
 settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block)}"
 out="$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
@@ -226,7 +230,7 @@ check_not "a paid key past its overage cap cannot block residential proxies" "$o
 diag="$(wp option get vpndetection_diagnostics --format=json)"
 check "  ... and the settings say the cap is why" "$diag" '"cap":\{'
 check_not "  ... not that the plan lacks them" "$diag" '"gaps"'
-check "  ... on the Dashboard too" "$(visit "$CLEAN" -b /tmp/vpnd-admin http://wp/wp-admin/index.php)" "reached its overage cap"
+check "  ... on the Dashboard too, until the period resets" "$(visit "$CLEAN" -b /tmp/vpnd-admin http://wp/wp-admin/index.php)" "used for this period"
 wp option update vpndetection_api_key max-key > /dev/null
 visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In' > /dev/null
 check_not "  ... until an answer comes back whole" "$(wp option get vpndetection_diagnostics --format=json)" '"cap"'

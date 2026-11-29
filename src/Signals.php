@@ -14,8 +14,8 @@ defined('ABSPATH') || exit;
  * Each signal is one member of a lookup answer. Which plans answer it is the API's to say: without a
  * key a lookup carries `is_vpn`, Tor, relays and the location, and on a paid plan every flag and the
  * detail behind it, a proxy's sightings included. A key on the free plan gets full answers on its
- * account's first lookups each day, and after them the basics, the same less `is_vpn`, which
- * `trial_expired` says.
+ * account's first lookups each day. Past them, as past a paid key's period or overage cap, the API
+ * answers with the basics and `cap_reached`, which the SDK raises as `quota_exceeded`: a failed lookup.
  *
  * Of the services an address runs, only a mail server is a signal: home and mobile lines cannot run
  * one, while routers and home servers answer SSH, web and DNS. Carrier, satellite, BitTorrent and

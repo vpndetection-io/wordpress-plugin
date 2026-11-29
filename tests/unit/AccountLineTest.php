@@ -32,9 +32,9 @@ final class AccountLineTest extends TestCase
         );
     }
 
-    private function line(Entitlement $account): string
+    private function line(Entitlement $account, bool $failClosed = false): string
     {
-        return AccountLine::of($account, strtotime(self::NOW));
+        return AccountLine::of($account, strtotime(self::NOW), $failClosed);
     }
 
     /** A free key's usage is the day's checks with every signal, which resets when the window ends. */
@@ -46,12 +46,16 @@ final class AccountLineTest extends TestCase
         );
     }
 
-    /** Past them come the basics, which carry no VPN signal. */
-    public function testASpentDayGoesOnWithTorRelaysAndCountriesAloneUntilTheReset(): void
+    /** Past them each check fails: open unless the site fails closed. */
+    public function testASpentDayLetsVisitorsThroughUncheckedUntilTheReset(): void
     {
         $this->assertSame(
-            'Today\'s checks with every signal are used, so checks go on with Tor, relays and countries alone until 00:00.',
+            'Today\'s checks with every signal are used, so visitors are let through unchecked until 00:00.',
             $this->line($this->account('free', 600, 600, '2026-11-29T00:00:00Z')),
+        );
+        $this->assertSame(
+            'Today\'s checks with every signal are used, so visitors are refused until 00:00.',
+            $this->line($this->account('free', 600, 600, '2026-11-29T00:00:00Z'), true),
         );
     }
 

@@ -183,13 +183,11 @@ if ($agent !== '') {
     ];
 }
 if ($key === 'free-key') {
-    reply(200, $paid + ['trial_expired' => false]);
+    reply(200, $paid + ['cap_reached' => false]);
 }
-// Past the day's full answers a free key gets the basics, which carry no `is_vpn`.
-if ($key === 'day-spent') {
-    reply(200, array_diff_key($keyless, ['is_vpn' => true]) + ['trial_expired' => true]);
-}
-if ($key === 'capped-key') {
-    reply(200, $keyless + ['cap_reached' => true]);
+// Past the day's full answers a free key gets the basics, which carry no `is_vpn`, as a paid key does
+// past its overage cap.
+if ($key === 'day-spent' || $key === 'capped-key') {
+    reply(200, array_diff_key($keyless, ['is_vpn' => true]) + ['cap_reached' => true]);
 }
 reply(200, $paid + ['cap_reached' => false]);

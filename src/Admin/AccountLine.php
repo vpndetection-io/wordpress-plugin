@@ -14,7 +14,7 @@ final class AccountLine
     /** The plan an account with no subscription is on. */
     public const FREE_PLAN = 'free';
 
-    public static function of(Entitlement $account, int $now): string
+    public static function of(Entitlement $account, int $now, bool $failClosed = false): string
     {
         $usage = $account->usage;
         $at = wp_date(get_option('time_format'), $usage->windowEnd->getTimestamp());
@@ -27,15 +27,18 @@ final class AccountLine
                 wp_date(get_option('date_format'), $usage->windowEnd->getTimestamp()),
             );
         }
-        // A free key's day: the first checks answer every signal and the rest the basics, no VPN signal
-        // among them, until the API's window ends and its count starts over. The figures are the API's.
+        // A free key's day: the first checks answer every signal, and past them each check fails, until the
+        // API's window ends and its count starts over. The figures are the API's.
         if ($usage->windowEnd->getTimestamp() <= $now) {
             return __('A new day\'s checks have every signal again.', 'vpndetection');
         }
         if ($usage->quota > 0 && $usage->requests >= $usage->quota) {
             return sprintf(
-                /* translators: %s: a time of day. */
-                __('Today\'s checks with every signal are used, so checks go on with Tor, relays and countries alone until %s.', 'vpndetection'),
+                $failClosed
+                    /* translators: %s: a time of day. */
+                    ? __('Today\'s checks with every signal are used, so visitors are refused until %s.', 'vpndetection')
+                    /* translators: %s: a time of day. */
+                    : __('Today\'s checks with every signal are used, so visitors are let through unchecked until %s.', 'vpndetection'),
                 $at,
             );
         }

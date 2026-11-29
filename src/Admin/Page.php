@@ -149,10 +149,8 @@ final class Page
             printf('<div class="notice notice-error"><p>%s</p></div>', esc_html($message));
         }
         if ($where && isset($this->plugin->diagnostics->recent()['cap'])) {
-            printf(
-                '<div class="notice notice-warning"><p>%s</p></div>',
-                esc_html__('VPNDetection: your organization has reached its overage cap, so this site\'s checks get only the free plan\'s signals, uncharged, until the period resets or the cap is raised in Billing.', 'vpndetection'),
-            );
+            $message = $this->capMessage($this->account(), (bool) $this->plugin->settings->get('fail_closed'));
+            printf('<div class="notice notice-error"><p>%s</p></div>', esc_html($message));
         }
         if ($screen !== null && $screen->id === 'plugins' && get_option(self::SET_UP) !== '1') {
             printf(
@@ -162,6 +160,29 @@ final class Page
                 esc_html__('Set it up', 'vpndetection'),
             );
         }
+    }
+
+    /**
+     * A capped lookup is a failed one: visitors are let through unchecked, or refused where the site
+     * fails closed, until the organization's checks with every signal renew.
+     *
+     * @param Entitlement|VPNDetectionException|null $account
+     */
+    private function capMessage($account, bool $failClosed): string
+    {
+        $visitors = $failClosed
+            ? __('visitors are being refused', 'vpndetection')
+            : __('visitors are let through unchecked', 'vpndetection');
+        if (!$account instanceof Entitlement) {
+            /* translators: %s: what happens to visitors meanwhile, such as "visitors are let through unchecked". */
+            return sprintf(__('VPNDetection: your organization\'s checks with every signal are used, so %s until they reset.', 'vpndetection'), $visitors);
+        }
+        if ($account->plan->key === AccountLine::FREE_PLAN) {
+            /* translators: %s: what happens to visitors meanwhile, such as "visitors are let through unchecked". */
+            return sprintf(__('VPNDetection: today\'s checks with every signal are used, so %s until 00:00 UTC. A paid plan checks every signal on every visit.', 'vpndetection'), $visitors);
+        }
+        /* translators: %s: what happens to visitors meanwhile, such as "visitors are let through unchecked". */
+        return sprintf(__('VPNDetection: your organization\'s checks with every signal are used for this period, so %s until the period resets, or until overage is turned on or raised in Billing.', 'vpndetection'), $visitors);
     }
 
     private function spentMessage(bool $keyless, bool $failClosed): string
@@ -230,7 +251,7 @@ final class Page
         echo '<div class="vpnd-card" id="vpnd-account">';
         echo '<h2>' . esc_html__('Account', 'vpndetection') . '</h2>';
         if ($account instanceof Entitlement) {
-            $line = AccountLine::of($account, time());
+            $line = AccountLine::of($account, time(), (bool) $settings->get('fail_closed'));
             printf(
                 '<p><strong>%s</strong> %s</p>',
                 esc_html(sprintf(

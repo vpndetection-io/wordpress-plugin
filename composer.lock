@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c245891486d1f21c5b6f819ed066665a",
+    "content-hash": "93167af3f6e4c0f406a3fb12f5da0064",
     "packages": [
         {
             "name": "guzzlehttp/guzzle",
@@ -619,16 +619,16 @@
         },
         {
             "name": "vpndetection/vpndetection",
-            "version": "v4.23.0",
+            "version": "v5.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/vpndetection-io/sdk-php.git",
-                "reference": "499b97e2a4a38825a1d6aa67654678072b20bca8"
+                "reference": "d278bf801c76b283b70fface284b82a1dda09074"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/vpndetection-io/sdk-php/zipball/499b97e2a4a38825a1d6aa67654678072b20bca8",
-                "reference": "499b97e2a4a38825a1d6aa67654678072b20bca8",
+                "url": "https://api.github.com/repos/vpndetection-io/sdk-php/zipball/d278bf801c76b283b70fface284b82a1dda09074",
+                "reference": "d278bf801c76b283b70fface284b82a1dda09074",
                 "shasum": ""
             },
             "require": {
@@ -681,7 +681,7 @@
                 "issues": "https://github.com/vpndetection-io/sdk-php/issues",
                 "source": "https://github.com/vpndetection-io/sdk-php"
             },
-            "time": "2026-11-29T05:52:37+00:00"
+            "time": "2026-11-29T12:30:27+00:00"
         }
     ],
     "packages-dev": [
