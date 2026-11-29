@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.4.0 - 2026-11-29
+
+### Breaking changes
+
+- Bundle vpndetection 5.0.0: a capped check fails, with a notice and a log ([`f54f236`](https://github.com/vpndetection-io/wordpress-plugin/commit/f54f236099d304e4a324f80aeb67df7422ad1cc3))
+  - Once your organization's checks with every signal are used, a free key's for the day or a paid plan's for its period, each check fails until they reset: visitors are let through unchecked, or refused where the site fails closed. The settings, Dashboard and Plugins screens say which, and what happens to visitors meanwhile, and PHP's error log notes it once a minute.
+
 ## 1.3.6 - 2026-11-29
 
 ### Fixes
