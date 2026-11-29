@@ -2,6 +2,14 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.3.6 - 2026-11-29
+
+### Fixes
+
+- Past the day's full checks, the account card names what checks go on with ([`763a581`](https://github.com/vpndetection-io/wordpress-plugin/commit/763a58154c6e0ec307e568260e56bec81737e82e))
+- Without a key, a spent day's notice says to connect a free account ([`271b5dc`](https://github.com/vpndetection-io/wordpress-plugin/commit/271b5dccd15da898080a7a2723b36419f891c283))
+- Bundle vpndetection 4.23.0, which reads an answer without is_vpn ([`ac9c779`](https://github.com/vpndetection-io/wordpress-plugin/commit/ac9c77988acee15517e3ea96ed38528196ee5258))
+
 ## 1.3.5 - 2026-11-28
 
 ### Fixes

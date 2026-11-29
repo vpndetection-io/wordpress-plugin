@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.3.5
+Stable tag: 1.3.6
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -93,6 +93,11 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.3.6 =
+* Past a free key's checks with every signal for the day, checks go on as the account card says: the bundled VPNDetection PHP library is now 4.23.0, which reads those answers, where 1.3.5 let every visitor through and showed a lookup error in the settings.
+* The account card names what checks go on with until the reset: Tor, privacy relays and countries.
+* Without an account, once a day's checks are used, the notice says to connect a free account in Settings > VPNDetection.
 
 = 1.3.5 =
 * The account card counts a free key's checks with every signal today and says when they reset. Once they are used, it says checks go on with the core signals until then.
