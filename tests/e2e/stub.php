@@ -185,9 +185,9 @@ if ($agent !== '') {
 if ($key === 'free-key') {
     reply(200, $paid + ['trial_expired' => false]);
 }
-// The API's basics carry no `is_vpn`, which the bundled SDK still requires, so this answer keeps it.
+// Past the day's full answers a free key gets the basics, which carry no `is_vpn`.
 if ($key === 'day-spent') {
-    reply(200, $keyless + ['trial_expired' => true]);
+    reply(200, array_diff_key($keyless, ['is_vpn' => true]) + ['trial_expired' => true]);
 }
 if ($key === 'capped-key') {
     reply(200, $keyless + ['cap_reached' => true]);

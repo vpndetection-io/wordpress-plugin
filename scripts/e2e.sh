@@ -203,10 +203,11 @@ settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block),\"min_hits\
 out="$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
 check_not "  ... and counts sightings, letting one seen fewer times through" "$out" "$MESSAGE"
 wp option update vpndetection_api_key day-spent > /dev/null
-settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block)}"
+settings "{\"signals\":[\"vpn\",\"resproxy\"],\"areas\":$(areas login block)}"
 out="$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
 check_not "a free-plan key past the day's full answers cannot block residential proxies" "$out" "$MESSAGE"
-check "  ... and the settings say so" "$(wp option get vpndetection_diagnostics --format=json)" '"gaps":\{"signals":\["resproxy"\]'
+check_not "  ... nor VPNs, which its answers then lack" "$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')" "$MESSAGE"
+check "  ... and the settings say so of both" "$(wp option get vpndetection_diagnostics --format=json)" '"gaps":\{"signals":\["resproxy","vpn"\]'
 check "  ... and its account card says checks go on with Tor, relays and countries alone until the reset" "$(visit "$CLEAN" -b /tmp/vpnd-admin 'http://wp/wp-admin/options-general.php?page=vpndetection')" "Today&#039;s checks with every signal are used, so checks go on with Tor, relays and countries alone until "
 wp option update vpndetection_api_key max-key > /dev/null
 settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block)}"
