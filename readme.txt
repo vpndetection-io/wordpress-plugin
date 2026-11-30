@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -94,6 +94,9 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.4.1 =
+* The bundled VPNDetection PHP library is now 5.1.0.
 
 = 1.4.0 =
 * Once your organization's checks with every signal are used, a free key's for the day or a paid plan's for its period, each check fails until they reset: visitors are let through unchecked, or refused if you chose that under Advanced. The settings, the Dashboard and the Plugins screen say which, and PHP's error log notes it once a minute. The bundled VPNDetection PHP library is now 5.0.0.

@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.4.1 - 2026-11-30
+
+### Fixes
+
+- Bundle vpndetection 5.1.0, which names a capped answer's exception ([`7fb57e4`](https://github.com/vpndetection-io/wordpress-plugin/commit/7fb57e416b201528e0a283aea05d078a8e31a3e4))
+
 ## 1.4.0 - 2026-11-29
 
 ### Breaking changes
