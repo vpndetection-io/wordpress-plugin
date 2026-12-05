@@ -2,6 +2,16 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.0 - 2026-12-05
+
+### Features
+
+- ISP proxies, a signal of their own, on vpndetection 5.2.1 ([`58a5ac1`](https://github.com/vpndetection-io/wordpress-plugin/commit/58a5ac1bdb09c664d0dc6cc9ac63ac439914362d))
+
+### Fixes
+
+- The free plan's quota in the account line, the notices and the README ([`29f138d`](https://github.com/vpndetection-io/wordpress-plugin/commit/29f138d94cf6a308a66ba7babcaeb6e6f8f7464d))
+
 ## 1.4.1 - 2026-11-30
 
 ### Fixes
