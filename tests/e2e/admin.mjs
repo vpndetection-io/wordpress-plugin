@@ -46,7 +46,7 @@ try {
     check('the self-check names the address', (await page.textContent('#vpnd-connection')).includes('45.83.91.1'));
     check('  ... and says it is a VPN', (await page.textContent('#vpnd-connection')).includes('VPNs'));
     check('an unconnected site offers Connect', await page.isVisible('#vpnd-connect'));
-    check('the proxies need a paid plan or a free key', (await page.textContent('.vpnd-signals')).includes('Paid plan or free key'));
+    check('the proxies need a paid plan', (await page.textContent('.vpnd-signals')).includes('Paid plan'));
 
     const popup = context.waitForEvent('page');
     await page.click('#vpnd-connect');

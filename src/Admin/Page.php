@@ -164,7 +164,7 @@ final class Page
 
     /**
      * A capped lookup is a failed one: visitors are let through unchecked, or refused where the site
-     * fails closed, until the organization's checks with every signal renew.
+     * fails closed, until the organization's quota or overage cap renews.
      *
      * @param Entitlement|VPNDetectionException|null $account
      */
@@ -179,7 +179,7 @@ final class Page
         }
         if ($account->plan->key === AccountLine::FREE_PLAN) {
             /* translators: %s: what happens to visitors meanwhile, such as "visitors are let through unchecked". */
-            return sprintf(__('VPNDetection: today\'s checks with every signal are used, so %s until 00:00 UTC. A paid plan checks every signal on every visit.', 'vpndetection'), $visitors);
+            return sprintf(__('VPNDetection: your organization\'s quota is used, so %s until it resets.', 'vpndetection'), $visitors);
         }
         /* translators: %s: what happens to visitors meanwhile, such as "visitors are let through unchecked". */
         return sprintf(__('VPNDetection: your organization\'s checks with every signal are used for this period, so %s until the period resets, or until overage is turned on or raised in Billing.', 'vpndetection'), $visitors);
@@ -188,10 +188,10 @@ final class Page
     private function spentMessage(bool $keyless, bool $failClosed): string
     {
         return match (true) {
-            $keyless && $failClosed => __('VPNDetection: this site\'s checks without an API key are used up for today, so visitors are being refused until 00:00 UTC. Connect a free VPNDetection account in Settings > VPNDetection to keep checking.', 'vpndetection'),
-            $keyless => __('VPNDetection: this site\'s checks without an API key are used up for today, so visitors are let through unchecked until 00:00 UTC. Connect a free VPNDetection account in Settings > VPNDetection to keep checking.', 'vpndetection'),
-            $failClosed => __('VPNDetection: this site has used its allowance of checks, so visitors are being refused until it resets.', 'vpndetection'),
-            default => __('VPNDetection: this site has used its allowance of checks, so visitors are let through unchecked until it resets.', 'vpndetection'),
+            $keyless && $failClosed => __('VPNDetection: this site\'s checks without an API key are refused for now, so visitors are being refused. Connect a free VPNDetection account in Settings > VPNDetection to keep checking.', 'vpndetection'),
+            $keyless => __('VPNDetection: this site\'s checks without an API key are refused for now, so visitors are let through unchecked. Connect a free VPNDetection account in Settings > VPNDetection to keep checking.', 'vpndetection'),
+            $failClosed => __('VPNDetection: your organization\'s quota is used, so visitors are being refused until it resets.', 'vpndetection'),
+            default => __('VPNDetection: your organization\'s quota is used, so visitors are let through unchecked until it resets.', 'vpndetection'),
         };
     }
 
@@ -415,7 +415,7 @@ final class Page
         foreach (Signals::keys() as $signal) {
             $badge = '';
             if (!Signals::served($signal, $tier)) {
-                $badge = __('Paid plan or free key', 'vpndetection');
+                $badge = __('Paid plan', 'vpndetection');
             }
             $list = '';
             if ($signal === 'country' && $countries !== null) {
@@ -749,7 +749,7 @@ final class Page
         $detail = isset($_GET['vpnd_detail']) ? sanitize_text_field(wp_unslash($_GET['vpnd_detail'])) : '';
         // phpcs:enable
         $messages = [
-            'connected' => ['success', __('Connected. The plugin now checks with your own allowance.', 'vpndetection')],
+            'connected' => ['success', __('Connected. The plugin now checks with your own API key, on your organization\'s quota.', 'vpndetection')],
             'disconnected' => ['success', __('Disconnected. The plugin is back to checking without an account, which catches no proxies or hosting networks.', 'vpndetection')],
             'nokey' => ['error', __('Paste a key first.', 'vpndetection')],
             /* translators: %s: the reason, as VPNDetection gave it. */

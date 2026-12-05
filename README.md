@@ -70,7 +70,7 @@ if (($visitor['is_vpn'] ?? false) && ($visitor['location']['country'] ?? '') !==
 }
 ```
 
-It is looked up once a request and counts against the site's allowance like any check.
+It is looked up once a request and counts against your organization's quota like any check.
 
 | Hook | Does |
 |---|---|

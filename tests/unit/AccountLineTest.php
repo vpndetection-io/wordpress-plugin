@@ -37,34 +37,34 @@ final class AccountLineTest extends TestCase
         return AccountLine::of($account, strtotime(self::NOW), $failClosed);
     }
 
-    /** A free key's usage is the day's checks with every signal, which resets when the window ends. */
-    public function testAFreeKeyCountsTheDaysChecksWithEverySignalToTheReset(): void
+    /** A free key's usage is its organization's quota, counted to the date it resets. */
+    public function testAFreeKeyCountsItsQuotaToTheReset(): void
     {
         $this->assertSame(
-            '37 of 600 checks with every signal today, resetting at 00:00.',
-            $this->line($this->account('free', 37, 600, '2026-11-29T00:00:00Z')),
+            '37 of 50,000 checks used, which resets on 2026-12-28.',
+            $this->line($this->account('free', 37, 50000, '2026-12-28T07:00:00Z')),
         );
     }
 
-    /** Past them each check fails: open unless the site fails closed. */
-    public function testASpentDayLetsVisitorsThroughUncheckedUntilTheReset(): void
+    /** Past it each check is refused: open unless the site fails closed. */
+    public function testASpentQuotaLetsVisitorsThroughUncheckedUntilTheReset(): void
     {
         $this->assertSame(
-            'Today\'s checks with every signal are used, so visitors are let through unchecked until 00:00.',
-            $this->line($this->account('free', 600, 600, '2026-11-29T00:00:00Z')),
+            'Your organization\'s quota is used, so visitors are let through unchecked until it resets on 2026-12-28.',
+            $this->line($this->account('free', 50000, 50000, '2026-12-28T07:00:00Z')),
         );
         $this->assertSame(
-            'Today\'s checks with every signal are used, so visitors are refused until 00:00.',
-            $this->line($this->account('free', 600, 600, '2026-11-29T00:00:00Z'), true),
+            'Your organization\'s quota is used, so visitors are refused until it resets on 2026-12-28.',
+            $this->line($this->account('free', 50000, 50000, '2026-12-28T07:00:00Z'), true),
         );
     }
 
-    /** An entitlement cached past its window's end describes a day that is over. */
-    public function testAnEntitlementReadBeforeTheResetSaysTheChecksHaveEverySignalAgain(): void
+    /** An entitlement cached past its window's end describes a quota that is over. */
+    public function testAnEntitlementReadBeforeTheResetSaysTheQuotaHasReset(): void
     {
         $this->assertSame(
-            'A new day\'s checks have every signal again.',
-            $this->line($this->account('free', 600, 600, '2026-11-28T00:00:00Z')),
+            'Your organization\'s quota has reset.',
+            $this->line($this->account('free', 50000, 50000, '2026-11-28T07:00:00Z')),
         );
     }
 

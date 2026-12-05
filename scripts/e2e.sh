@@ -196,7 +196,7 @@ wp option update vpndetection_api_key free-key > /dev/null
 visit "$CLEAN" -c /tmp/vpnd-admin http://wp/wp-login.php -d 'log=admin&pwd=correct-horse&wp-submit=Log+In' > /dev/null
 out="$(visit "$CLEAN" -b /tmp/vpnd-admin 'http://wp/wp-admin/options-general.php?page=vpndetection')"
 check "a free-plan key's account card names the plan as the API does" "$out" "Connected, on the Free plan\\."
-check "  ... and counts the day's checks with every signal, to when they reset" "$out" "37 of 600 checks with every signal today, resetting at "
+check "  ... and counts its organization's quota, to the date it resets" "$out" "37 of 600 checks used, which resets on "
 out="$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
 check "a free-plan key within the day's full answers blocks residential proxies" "$out" "$MESSAGE"
 settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block),\"min_hits\":3}"
@@ -210,8 +210,8 @@ check_not "  ... nor VPNs, which its answers then lack" "$(visit "$VPN" http://w
 diag="$(wp option get vpndetection_diagnostics --format=json)"
 check "  ... and the settings say the day's full answers are why" "$diag" '"cap":\{'
 check_not "  ... not that the plan lacks them" "$diag" '"gaps"'
-check "  ... on the Dashboard too, until the day resets" "$(visit "$CLEAN" -b /tmp/vpnd-admin http://wp/wp-admin/index.php)" "today&#039;s checks with every signal are used, so visitors are let through unchecked"
-check "  ... and its account card says visitors are let through unchecked until the reset" "$(visit "$CLEAN" -b /tmp/vpnd-admin 'http://wp/wp-admin/options-general.php?page=vpndetection')" "Today&#039;s checks with every signal are used, so visitors are let through unchecked until "
+check "  ... on the Dashboard too, until the quota resets" "$(visit "$CLEAN" -b /tmp/vpnd-admin http://wp/wp-admin/index.php)" "your organization&#039;s quota is used, so visitors are let through unchecked"
+check "  ... and its account card says visitors are let through unchecked until the reset" "$(visit "$CLEAN" -b /tmp/vpnd-admin 'http://wp/wp-admin/options-general.php?page=vpndetection')" "Your organization&#039;s quota is used, so visitors are let through unchecked until it resets on "
 check "  ... and PHP's error log names quota_exceeded once a minute, not once a check" "$(docker logs "${run}-wp" 2>&1 | grep -c '\[vpndetection\] error: quota_exceeded')" '^1$'
 wp option update vpndetection_api_key max-key > /dev/null
 settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block)}"
@@ -349,7 +349,7 @@ check "failing closed refuses them" "$(visit "$RESPROXY" http://wp/wp-login.php 
 wp option delete vpndetection_api_key > /dev/null
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"fail_closed\":false}"
 check_not "a spent day without a key lets visitors through" "$(visit "$SPENT" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
-check "  ... and tells the site owner to connect a free account" "$(visit "$CLEAN" -b /tmp/vpnd-admin 'http://wp/wp-admin/options-general.php?page=vpndetection')" "without an API key are used up for today, so visitors are let through unchecked until 00:00 UTC\\. Connect a free VPNDetection account"
+check "  ... and tells the site owner to connect a free account" "$(visit "$CLEAN" -b /tmp/vpnd-admin 'http://wp/wp-admin/options-general.php?page=vpndetection')" "without an API key are refused for now, so visitors are let through unchecked\\. Connect a free VPNDetection account"
 wp option update vpndetection_api_key max-key > /dev/null
 
 echo "==> the answer cache"

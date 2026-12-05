@@ -42,8 +42,8 @@ final class Diagnostics
     }
 
     /**
-     * A lookup answered with the basics alone, which the SDK raises as `quota_exceeded`: a free key past
-     * its day's full answers, or a paid key past its period's lookups or overage cap, until they reset.
+     * A lookup answered with the basics alone, which the SDK raises as `quota_exceeded` holding them. Since
+     * 2026-12-04 a key past its quota or overage cap is refused instead, a failed lookup with no answer.
      */
     public function capReached(): void
     {

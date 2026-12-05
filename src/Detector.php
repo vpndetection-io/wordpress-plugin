@@ -279,7 +279,7 @@ final class Detector
         }
         if ($lookup === null || $lookup->result === null) {
             $error = $lookup?->error;
-            // A capped answer comes as quota_exceeded holding the basics, a keyless day spent without.
+            // A capped answer comes as quota_exceeded holding the basics; a key past its quota is refused without.
             if ($error !== null && $error->kind === ErrorKind::QuotaExceeded && $error->result !== null) {
                 $this->diagnostics->capReached();
             } elseif ($error !== null) {

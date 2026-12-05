@@ -122,9 +122,8 @@ final class Pages
     }
 
     /**
-     * Whether the answer is a search engine's crawler its operator vouches for. Only a paid answer or
-     * a free key's full one says whose bot an address is, so without one only the published ranges
-     * above pass.
+     * Whether the answer is a search engine's crawler its operator vouches for. Only a paid answer
+     * says whose bot an address is, so without one only the published ranges above pass.
      */
     public static function vouchedCrawler(Result $result): bool
     {
