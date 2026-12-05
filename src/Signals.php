@@ -11,11 +11,13 @@ defined('ABSPATH') || exit;
 /**
  * What the plugin can block on, in the order the settings show it.
  *
- * Each signal is one member of a lookup answer. Which plans answer it is the API's to say: without a
- * key a lookup carries `is_vpn`, Tor, relays and the location, and on a paid plan every flag and the
- * detail behind it, a proxy's sightings included. A key on the free plan gets full answers on its
- * account's first lookups each day. Past them, as past a paid key's period or overage cap, the API
- * answers with the basics and `cap_reached`, which the SDK raises as `quota_exceeded`: a failed lookup.
+ * Each signal is one member of a lookup answer. Which plans answer it is the API's to say: a key on the
+ * free plan gets `is_vpn`, Tor, relays and the location, and one on a paid plan every flag and the
+ * detail behind it, a proxy's sightings included. Since 2026-12-04 a key past its organization's quota
+ * or overage cap is refused, which the SDK raises as `quota_exceeded`: a failed lookup.
+ *
+ * An ISP proxy is a signal of its own beside the datacenter proxy, off by default: it runs in a
+ * datacenter on space an internet provider registers, so a site may well judge it more softly.
  *
  * Of the services an address runs, only a mail server is a signal: home and mobile lines cannot run
  * one, while routers and home servers answer SSH, web and DNS. Carrier, satellite, BitTorrent and
@@ -35,6 +37,7 @@ final class Signals
         'resproxy' => ['member' => 'isResproxy', 'detail' => 'resproxy', 'needs' => self::NEEDS_PAID],
         'mobproxy' => ['member' => 'isMobproxy', 'detail' => 'mobproxy', 'needs' => self::NEEDS_PAID],
         'dcproxy' => ['member' => 'isDcproxy', 'detail' => 'dcproxy', 'needs' => self::NEEDS_PAID],
+        'ispproxy' => ['member' => 'isIspproxy', 'detail' => 'ispproxy', 'needs' => self::NEEDS_PAID],
         // A paid plan's alone: the free plan answers neither is_hosting nor, since the API's spec of 2026-11-26, the network's type.
         'hosting' => ['member' => 'isHosting', 'detail' => 'hosting', 'needs' => self::NEEDS_PAID],
         'relay' => ['member' => 'isRelay', 'detail' => 'relay', 'needs' => self::NEEDS_NOTHING],
@@ -62,6 +65,7 @@ final class Signals
             'resproxy' => __('Residential proxies', 'vpndetection'),
             'mobproxy' => __('Mobile proxies', 'vpndetection'),
             'dcproxy' => __('Datacenter proxies', 'vpndetection'),
+            'ispproxy' => __('ISP proxies', 'vpndetection'),
             'hosting' => __('Hosting and cloud servers', 'vpndetection'),
             'relay' => __('Privacy relays', 'vpndetection'),
             'smtp' => __('Mail servers', 'vpndetection'),
@@ -82,6 +86,7 @@ final class Signals
             'resproxy' => __('Home connections rented out as proxies.', 'vpndetection'),
             'mobproxy' => __('Phone connections rented out as proxies. Carriers share these addresses with ordinary customers.', 'vpndetection'),
             'dcproxy' => __('Proxies running in datacenters.', 'vpndetection'),
+            'ispproxy' => __('Proxies running in datacenters on addresses an internet provider registers, so they can pass for home connections.', 'vpndetection'),
             'hosting' => __('Servers at hosting and cloud providers, where bots and scripts run.', 'vpndetection'),
             'relay' => __('iCloud Private Relay and company web gateways. Mostly ordinary people.', 'vpndetection'),
             'smtp' => __('Addresses that run a mail server. Home and mobile connections cannot, so a visitor from one is a server: a script, a bot or a hijacked machine.', 'vpndetection'),

@@ -9,6 +9,7 @@ use VPNDetection\WordPress\Signals;
 use VPNDetection\WordPress\Vendor\VPNDetection\Middleware\Condition;
 use VPNDetection\WordPress\Vendor\VPNDetection\Result;
 use VPNDetection\WordPress\Vendor\VPNDetection\Asn;
+use VPNDetection\WordPress\Vendor\VPNDetection\IspproxyDetail;
 use VPNDetection\WordPress\Vendor\VPNDetection\Location;
 use VPNDetection\WordPress\Vendor\VPNDetection\ProxyDetail;
 use VPNDetection\WordPress\Vendor\VPNDetection\PubproxyDetail;
@@ -91,12 +92,24 @@ final class SignalsTest extends TestCase
         foreach (['vpn', 'tor', 'relay', 'country'] as $signal) {
             $this->assertTrue(Signals::served($signal, null), "{$signal} without a key");
         }
-        foreach (['pubproxy', 'resproxy', 'mobproxy', 'dcproxy', 'smtp', 'hosting'] as $signal) {
+        foreach (['pubproxy', 'resproxy', 'mobproxy', 'dcproxy', 'ispproxy', 'smtp', 'hosting'] as $signal) {
             $this->assertFalse(Signals::served($signal, null), "{$signal} without a key");
-            $this->assertFalse(Signals::served($signal, 'free'), "{$signal} on a free-plan key, past the day's full answers");
+            $this->assertFalse(Signals::served($signal, 'free'), "{$signal} on a free-plan key");
         }
         $this->assertTrue(Signals::served('resproxy', 'starter'));
         $this->assertTrue(Signals::served('smtp', 'starter'));
+    }
+
+    /** An ISP proxy is a signal of its own: the datacenter proxy's term never catches it, and no sighting count bounds it. */
+    public function testIspProxiesAreTheirOwnSignal(): void
+    {
+        $isp = new Result(ip: '5.6.7.10', isVpn: false, isBogon: false, isDcproxy: false, isIspproxy: true,
+            ispproxy: new IspproxyDetail(provider: 'example', providerName: 'Example',
+                firstSeen: new \DateTimeImmutable('2026-11-01'), lastSeen: new \DateTimeImmutable('2026-12-04'), confidence: 'high'));
+        $this->assertSame([['isIspproxy' => true]], Signals::condition(['ispproxy'], 3, $isp));
+        $this->assertTrue(Condition::matches(Signals::condition(['ispproxy'], 1, $isp), $isp));
+        $this->assertFalse(Condition::matches(Signals::condition(['dcproxy'], 1, $isp), $isp));
+        $this->assertNotContains('ispproxy', (new \ReflectionClass(\VPNDetection\WordPress\Settings::class))->getConstant('DEFAULTS')['signals'] ?? []);
     }
 
     /** A paid answer names the mail server an address runs; without a key the member is a gap, never a pass. */

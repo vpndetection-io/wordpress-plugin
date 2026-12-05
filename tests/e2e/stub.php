@@ -96,13 +96,13 @@ $asn = ['asn' => 3320, 'name' => 'Deutsche Telekom AG', 'domain' => 'telekom.de'
     'country' => 'DE', 'rpki_status' => 'valid'];
 $flags = [
     'is_vpn' => false, 'is_hosting' => false, 'is_relay' => false, 'is_tor' => false, 'is_cdn' => false,
-    'is_resproxy' => false, 'is_dcproxy' => false, 'is_mobproxy' => false, 'is_pubproxy' => false,
+    'is_resproxy' => false, 'is_dcproxy' => false, 'is_ispproxy' => false, 'is_mobproxy' => false, 'is_pubproxy' => false,
     'is_carrier' => false, 'is_satellite' => false, 'is_ssh' => false, 'is_smtp' => false, 'is_web' => false,
     'is_dns_resolver' => false, 'is_bittorrent' => false,
 ];
 $details = [
     'vpn' => (object) [], 'hosting' => (object) [], 'relay' => (object) [], 'tor' => (object) [], 'cdn' => (object) [],
-    'resproxy' => (object) [], 'dcproxy' => (object) [], 'mobproxy' => (object) [], 'pubproxy' => (object) [],
+    'resproxy' => (object) [], 'dcproxy' => (object) [], 'ispproxy' => (object) [], 'mobproxy' => (object) [], 'pubproxy' => (object) [],
     'carrier' => (object) [], 'satellite' => (object) [], 'ssh' => (object) [], 'smtp' => (object) [], 'web' => [],
     'dns_resolver' => (object) [], 'bittorrent' => (object) [], 'bot' => (object) [],
 ];
