@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.1 - 2026-12-06
+
+### Fixes
+
+- Bundle vpndetection 5.2.2 ([`9741314`](https://github.com/vpndetection-io/wordpress-plugin/commit/97413143228f782c59d4b97778d06815874fc2fc))
+
 ## 1.5.0 - 2026-12-05
 
 ### Features
