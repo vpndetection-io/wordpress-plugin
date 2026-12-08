@@ -197,18 +197,17 @@ visit "$CLEAN" -c /tmp/vpnd-admin http://wp/wp-login.php -d 'log=admin&pwd=corre
 out="$(visit "$CLEAN" -b /tmp/vpnd-admin 'http://wp/wp-admin/options-general.php?page=vpndetection')"
 check "a free-plan key's account card names the plan as the API does" "$out" "Connected, on the Free plan\\."
 check "  ... and counts its organization's quota, to the date it resets" "$out" "37 of 600 checks used, which resets on "
-out="$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
-check "a free-plan key within the day's full answers blocks residential proxies" "$out" "$MESSAGE"
-settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block),\"min_hits\":3}"
-out="$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
-check_not "  ... and counts sightings, letting one seen fewer times through" "$out" "$MESSAGE"
+wp option delete vpndetection_diagnostics > /dev/null
+settings "{\"signals\":[\"vpn\",\"resproxy\"],\"areas\":$(areas login block)}"
+check "a free-plan key within its quota blocks VPNs" "$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')" "$MESSAGE"
+check_not "  ... but not residential proxies, which its core answer lacks" "$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')" "$MESSAGE"
+check "  ... and the settings say its plan is why" "$(wp option get vpndetection_diagnostics --format=json)" '"gaps":\{"signals":\["resproxy"\]'
+wp option delete vpndetection_diagnostics > /dev/null
 wp option update vpndetection_api_key day-spent > /dev/null
 settings "{\"signals\":[\"vpn\",\"resproxy\"],\"areas\":$(areas login block)}"
-out="$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')"
-check_not "a free-plan key past the day's full answers cannot block residential proxies" "$out" "$MESSAGE"
-check_not "  ... nor VPNs, which its answers then lack" "$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')" "$MESSAGE"
+check_not "a free-plan key past its quota is refused, so VPNs are let through" "$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')" "$MESSAGE"
 diag="$(wp option get vpndetection_diagnostics --format=json)"
-check "  ... and the settings say the day's full answers are why" "$diag" '"cap":\{'
+check "  ... and the settings say the spent quota is why" "$diag" '"kind":"quota_exceeded"'
 check_not "  ... not that the plan lacks them" "$diag" '"gaps"'
 check "  ... on the Dashboard too, until the quota resets" "$(visit "$CLEAN" -b /tmp/vpnd-admin http://wp/wp-admin/index.php)" "your organization&#039;s quota is used, so visitors are let through unchecked"
 check "  ... and its account card says visitors are let through unchecked until the reset" "$(visit "$CLEAN" -b /tmp/vpnd-admin 'http://wp/wp-admin/options-general.php?page=vpndetection')" "Your organization&#039;s quota is used, so visitors are let through unchecked until it resets on "

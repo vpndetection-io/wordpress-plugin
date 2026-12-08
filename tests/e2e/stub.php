@@ -1,9 +1,9 @@
 <?php
 
 // A stand-in for the VPNDetection API, answering the addresses the e2e scenarios use in the shapes the
-// real API answers them, by plan: no key, a free-plan key within the day's full answers (`free-key`), one
-// past them (`day-spent`), a paid one past its organization's overage cap (`capped-key`), or any other key
-// as a paid one.
+// real API answers them, by plan: no key, a free-plan key within its organization's quota (`free-key`), which
+// gets the core answer, one past it (`day-spent`), refused with a 429 as the API has refused one since
+// 2026-12-04, a paid one past its organization's overage cap (`capped-key`), or any other key as a paid one.
 // Every request is appended to /tmp/stub.log, so a scenario can count lookups. Run with `php -S`.
 
 declare(strict_types=1);
@@ -61,7 +61,7 @@ if ($path === '/api/v1/entitlement') {
         'org_id' => '85bb51e4-2eb6-4a31-8e4d-02ba8b98fe61',
         'apikey' => ['id' => '0ab424cc-7619-4dad-b027-afacdc2cedb0', 'expires' => null, 'allowed_cidrs' => []],
         'plan' => ['key' => $free ? 'free' : 'max-2026', 'tier' => $free ? 'free' : 'max', 'name' => $free ? 'Free' : 'Max'],
-        // A free key's usage is the UTC day's full answers, which the next midnight resets.
+        // A free key's usage is its organization's quota, here reset at the next UTC midnight.
         'usage' => $free
             ? [
                 'requests' => $key === 'day-spent' ? 600 : 37,
@@ -79,7 +79,7 @@ if ($path === '/api/v1/entitlement') {
             ],
     ]);
 }
-if ($key === 'spent-key') {
+if ($key === 'spent-key' || $key === 'day-spent') {
     reply(429, ['error' => 'quota exceeded']);
 }
 if ($key === '' && $path === '/81.2.69.150') {
@@ -170,7 +170,11 @@ $keyless = [
 if ($key === '') {
     reply(200, $keyless);
 }
-// Every answer carries the core members; a paid one or a free key's full one adds the rest, and a verdict
+// A free key within its quota gets the core answer, which names no paid signal.
+if ($key === 'free-key') {
+    reply(200, $keyless + ['cap_reached' => false]);
+}
+// Every answer carries the core members; a paid one adds the rest, and a verdict
 // on the User-Agent sent with it: Googlebot is borne out only on Google's crawler address.
 $paid = ['ip' => $ip, 'asn' => $asn, 'is_bot' => in_array($ip, ['66.249.66.1', '5.255.253.1'], true)] + $flags + $details
     + $keyless;
@@ -182,12 +186,8 @@ if ($agent !== '') {
         'verdict' => $crawler ? ($ip === '66.249.66.1' ? 'verified' : 'spoofed') : 'not_bot',
     ];
 }
-if ($key === 'free-key') {
-    reply(200, $paid + ['cap_reached' => false]);
-}
-// Past the day's full answers a free key gets the basics, which carry no `is_vpn`, as a paid key does
-// past its overage cap.
-if ($key === 'day-spent' || $key === 'capped-key') {
+// A paid key past its overage cap gets the basics, which carry no `is_vpn`.
+if ($key === 'capped-key') {
     reply(200, array_diff_key($keyless, ['is_vpn' => true]) + ['cap_reached' => true]);
 }
 reply(200, $paid + ['cap_reached' => false]);
