@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.4 - 2026-12-09
+
+### Fixes
+
+- Retry the activity table when its creation fails ([`0c515e6`](https://github.com/vpndetection-io/wordpress-plugin/commit/0c515e62bc9c32eb10b201ca0381e58bf21e4b44))
+
 ## 1.5.3 - 2026-12-09
 
 ### Fixes
