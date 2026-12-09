@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.5 - 2026-12-09
+
+### Fixes
+
+- Check the administrator's address only when they ask ([`c39f848`](https://github.com/vpndetection-io/wordpress-plugin/commit/c39f8484b42aed66fb17b77ae61fc392040c6b6a))
+
 ## 1.5.4 - 2026-12-09
 
 ### Fixes
