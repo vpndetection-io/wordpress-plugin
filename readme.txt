@@ -2,7 +2,7 @@
 Contributors: vpndetection
 Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.2
 Stable tag: 1.5.2
 License: MIT
