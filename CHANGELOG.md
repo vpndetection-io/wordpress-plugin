@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.3 - 2026-12-09
+
+### Fixes
+
+- Tested up to WordPress 7.2 ([`864c16d`](https://github.com/vpndetection-io/wordpress-plugin/commit/864c16d714e28b4a6f6749103a0db05db14a2b1b))
+- Credit umanshahzad, the wordpress.org account that submits it ([`593d523`](https://github.com/vpndetection-io/wordpress-plugin/commit/593d523f9af217e33702043431667ff4c405a487))
+
 ## 1.5.2 - 2026-12-07
 
 ### Fixes
