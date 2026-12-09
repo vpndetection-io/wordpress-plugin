@@ -29,6 +29,7 @@ final class Page
     private const GROUP = 'vpndetection';
     private const ACCOUNT_CACHE = 'vpndetection_account';
     private const SET_UP = 'vpndetection_set_up';
+    private const CHECK = 'vpndetection_check';
 
     public function __construct(private readonly Plugin $plugin)
     {
@@ -327,8 +328,8 @@ final class Page
             echo '<p>' . esc_html__('This request carried no address the plugin could read.', 'vpndetection') . '</p></div>';
             return;
         }
-        $visit = $detector->visit();
-        $result = $visit->result;
+        $visit = !Bogon::isBogon($ip) && $this->checkAsked() ? $detector->visit() : null;
+        $result = $visit?->result;
         $where = [];
         if ($result?->location !== null && $result->location->countryName !== '') {
             $where[] = $result->location->countryName;
@@ -343,6 +344,13 @@ final class Page
         );
         if (Bogon::isBogon($ip)) {
             echo '<p class="vpnd-warn">' . esc_html__('That is a private address, so a proxy or load balancer sits in front of this site and the plugin cannot see past it. Every visitor looks like this one and nobody is flagged. Set Visitor address under Advanced to the proxy in front of you.', 'vpndetection') . '</p>';
+        } elseif ($visit === null) {
+            printf(
+                '<p><a class="button" href="%s">%s</a></p><p class="description">%s</p>',
+                esc_url(add_query_arg(self::CHECK, wp_create_nonce(self::CHECK), admin_url('options-general.php?page=' . self::SLUG))),
+                esc_html__('Check my address', 'vpndetection'),
+                esc_html__('Sends it to VPNDetection once, to show what the areas below make of it.', 'vpndetection'),
+            );
         } elseif ($visit->allowed) {
             echo '<p>' . esc_html__('Your allowlist covers this address, so it is never checked.', 'vpndetection') . '</p>';
         } elseif ($visit->error !== null) {
@@ -388,6 +396,15 @@ final class Page
             )));
         }
         echo '</div>';
+    }
+
+    /** Whether the administrator clicked to check their address, which only then goes to VPNDetection. */
+    private function checkAsked(): bool
+    {
+        if (!isset($_GET[self::CHECK])) {
+            return false;
+        }
+        return wp_verify_nonce(sanitize_text_field(wp_unslash($_GET[self::CHECK])), self::CHECK) !== false;
     }
 
     private function renderSignals(Settings $settings, ?string $tier): void

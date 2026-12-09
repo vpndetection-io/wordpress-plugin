@@ -208,6 +208,11 @@ visit "$CLEAN" -c /tmp/vpnd-admin http://wp/wp-login.php -d 'log=admin&pwd=corre
 out="$(visit "$CLEAN" -b /tmp/vpnd-admin 'http://wp/wp-admin/options-general.php?page=vpndetection')"
 check "a free-plan key's account card names the plan as the API does" "$out" "Connected, on the Free plan\\."
 check "  ... and counts its organization's quota, to the date it resets" "$out" "37 of 600 checks used, which resets on "
+out="$(visit 81.2.69.160 -b /tmp/vpnd-admin 'http://wp/wp-admin/options-general.php?page=vpndetection')"
+check "the settings page sends the administrator's address nowhere" "$(lookups 81.2.69.160)" "^0$"
+url="$(grep -o 'href="[^"]*vpndetection_check=[^"]*"' <<< "$out" | head -1 | sed 's/^href="//; s/"$//; s/&#038;/\&/g')"
+visit 81.2.69.160 -b /tmp/vpnd-admin "$url" > /dev/null
+check "  ... until they click to check it" "$(lookups 81.2.69.160)" "^1$"
 wp option delete vpndetection_diagnostics > /dev/null
 settings "{\"signals\":[\"vpn\",\"resproxy\"],\"areas\":$(areas login block)}"
 check "a free-plan key within its quota blocks VPNs" "$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y&wp-submit=Log+In')" "$MESSAGE"
