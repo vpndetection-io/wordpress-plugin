@@ -1,5 +1,5 @@
 === VPNDetection ===
-Contributors: vpndetection
+Contributors: umanshahzad
 Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.2
