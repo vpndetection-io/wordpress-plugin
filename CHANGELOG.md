@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.6 - 2026-12-10
+
+### Fixes
+
+- Show the PHP notice only to those who can act on it ([`8ad3b66`](https://github.com/vpndetection-io/wordpress-plugin/commit/8ad3b6691fa1d8b7f84ff85f2c39db1b7ac455d2))
+
 ## 1.5.5 - 2026-12-09
 
 ### Fixes
