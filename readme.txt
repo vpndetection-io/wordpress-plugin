@@ -34,8 +34,8 @@ VPNs, Tor, public proxies, residential proxies, mobile proxies, datacenter proxi
 
 = 🎁 Free to start =
 
-* No account: try it as it is. It checks for VPNs, Tor, privacy relays and countries.
-* Free account: a free key answers more, so you can try every signal, hosting and public, residential, mobile and datacenter proxies included.
+* No account: try it as it is. It checks for Tor, privacy relays and countries, and for VPNs on only some lookups.
+* Free account: a free key keeps the VPN check and answers more, so you can try every signal, hosting and public, residential, mobile and datacenter proxies included.
 * Paid plan: every signal on every visit, with how often each proxy was seen.
 
 Connecting takes one click: sign in on vpndetection.io in the tab that opens and pick a key. The plans are at https://vpndetection.io/pricing.

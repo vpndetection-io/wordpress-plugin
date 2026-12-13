@@ -17,7 +17,7 @@ Open Settings > VPNDetection and click Connect with VPNDetection. A tab opens on
 define('VPNDETECTION_API_KEY', 'your-api-key');
 ```
 
-You can try it without an account: it checks for VPNs, Tor, privacy relays and countries. A free key answers more, so connect a free account to try every signal, hosting and public, residential, mobile and datacenter proxies included; a paid plan checks every signal on every visit, with how often each proxy was seen. The plans are at [vpndetection.io/pricing](https://vpndetection.io/pricing).
+You can try it without an account: it checks for Tor, privacy relays and countries, and for VPNs on only some lookups. A free key keeps the VPN check and answers more, so connect a free account to try every signal, hosting and public, residential, mobile and datacenter proxies included; a paid plan checks every signal on every visit, with how often each proxy was seen. The plans are at [vpndetection.io/pricing](https://vpndetection.io/pricing).
 
 Nothing is checked until you turn an area on.
 

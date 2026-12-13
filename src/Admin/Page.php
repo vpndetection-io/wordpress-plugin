@@ -293,7 +293,7 @@ final class Page
             return;
         }
         echo '<p>' . esc_html__('Connect a VPNDetection account to try every signal, the proxies included. A paid plan checks every signal on every visit.', 'vpndetection') . '</p>';
-        echo '<p class="description">' . esc_html__('You can try the plugin without an account: it checks for VPNs, Tor, privacy relays and countries.', 'vpndetection') . '</p>';
+        echo '<p class="description">' . esc_html__('You can try the plugin without an account: it checks for Tor, privacy relays and countries, and for VPNs on only some lookups.', 'vpndetection') . '</p>';
         printf(
             '<p><button type="button" class="button button-primary" id="vpnd-connect">%s</button> <span id="vpnd-connect-status" aria-live="polite"></span></p>',
             esc_html__('Connect with VPNDetection', 'vpndetection'),
@@ -367,7 +367,9 @@ final class Page
                     $flagged[] = Signals::label($signal);
                 }
             }
-            if ($flagged === []) {
+            if ($flagged === [] && $result->isVpn === null) {
+                echo '<p>' . esc_html__('Not a proxy, Tor or hosting address, as far as your plan answers. This check had no VPN answer: without an account, VPNs are checked on only some lookups, and a free key keeps the VPN check.', 'vpndetection') . '</p>';
+            } elseif ($flagged === []) {
                 echo '<p>' . esc_html__('Not a VPN, proxy, Tor or hosting address, as far as your plan answers.', 'vpndetection') . '</p>';
             } else {
                 printf('<p class="vpnd-warn">%s</p>', esc_html(sprintf(
