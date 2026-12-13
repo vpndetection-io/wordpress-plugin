@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.5.7 - 2026-12-13
+
+### Fixes
+
+- Say a site without an account checks for VPNs on only some lookups ([`965375f`](https://github.com/vpndetection-io/wordpress-plugin/commit/965375fd0c515e8e5cc70ba12e382173b7a54488))
+
 ## 1.5.6 - 2026-12-10
 
 ### Fixes

@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.5.6
+Stable tag: 1.5.7
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -94,6 +94,9 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.5.7 =
+* Without an account, the plugin checks for VPNs on only some lookups, and the settings and this page now say so: a free key keeps the VPN check. Check my address says when its answer had no VPN flag, rather than calling the address not a VPN.
 
 = 1.5.6 =
 * The notice for a PHP older than 8.2 shows on the Dashboard and Plugins screens, to whoever manages plugins.
