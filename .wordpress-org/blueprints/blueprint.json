@@ -1,0 +1,41 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "meta": {
+    "title": "VPNDetection",
+    "description": "The plugin installed from the directory, with sign-in and comments set to log VPNs, proxies and Tor",
+    "author": "umanshahzad",
+    "categories": ["Security"]
+  },
+  "landingPage": "/wp-admin/options-general.php?page=vpndetection",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "features": {
+    "networking": true
+  },
+  "login": true,
+  "steps": [
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "vpndetection"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "vpndetection_settings": {
+          "areas": {
+            "login": { "action": "log" },
+            "comment": { "action": "log" }
+          }
+        }
+      }
+    }
+  ]
+}
