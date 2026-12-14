@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -94,6 +94,9 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.6.1 =
+* Takes Guzzle 8.6.4, the HTTP client the plugin ships, which fixes five security advisories.
 
 = 1.6.0 =
 * Contact forms now include Fluent Forms: a submission the plugin refuses gets the form's own error with your message, before Fluent Forms stores the entry or sends its notification.

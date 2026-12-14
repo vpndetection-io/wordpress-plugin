@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.6.1 - 2026-12-14
+
+### Fixes
+
+- Take Guzzle 8.6.4, which fixes five security advisories ([`77a9a1f`](https://github.com/vpndetection-io/wordpress-plugin/commit/77a9a1fe9eea4df1cafc1a05ad3061d2a18fb5da))
+
 ## 1.6.0 - 2026-12-14
 
 ### Features
