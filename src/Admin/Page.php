@@ -806,7 +806,7 @@ final class Page
             'register' => [__('New accounts', 'vpndetection'), __('WordPress\'s registration page, a network\'s sign-up and WooCommerce\'s My Account.', 'vpndetection')],
             'lostpassword' => [__('Password resets', 'vpndetection'), __('Asking for a reset email, on WordPress and WooCommerce.', 'vpndetection')],
             'comment' => [__('Comments', 'vpndetection'), __('Comments from visitors who are not signed in.', 'vpndetection')],
-            'forms' => [__('Contact forms', 'vpndetection'), __('Contact Form 7 and WPForms submissions.', 'vpndetection')],
+            'forms' => [__('Contact forms', 'vpndetection'), __('Contact Form 7, WPForms and Fluent Forms submissions.', 'vpndetection')],
             'checkout' => [__('Checkout', 'vpndetection'), __('WooCommerce orders, classic and block checkout. A held order is paid as usual and then waits On hold, with a note saying why.', 'vpndetection')],
             'pages' => [__('Pages', 'vpndetection'), __('Viewing the site, for visitors who are not signed in.', 'vpndetection')],
             default => [$area, ''],

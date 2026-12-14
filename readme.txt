@@ -20,7 +20,7 @@ Block or hold sign-ins, sign-ups, comments, forms, WooCommerce orders and pages 
 * New accounts: WordPress's registration page, a network's sign-up and WooCommerce's My Account.
 * Password resets, on WordPress and WooCommerce.
 * Comments: block them, hold them for moderation or mark them as spam.
-* Contact forms: Contact Form 7 and WPForms.
+* Contact forms: Contact Form 7, WPForms and Fluent Forms.
 * WooCommerce checkout, classic and block: refuse the order, or take it and hold it for review, with a note on the order saying what the connection was.
 * Pages: the whole site, or the post types and paths you choose, with a message or a redirect.
 
