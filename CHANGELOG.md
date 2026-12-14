@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.6.0 - 2026-12-14
+
+### Features
+
+- Check Fluent Forms submissions in the Contact forms area ([`a9a21f5`](https://github.com/vpndetection-io/wordpress-plugin/commit/a9a21f581e09077823ebc7d20249998ac7396739))
+
 ## 1.5.7 - 2026-12-13
 
 ### Fixes
