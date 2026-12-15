@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.1
+Stable tag: 1.6.2
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -94,6 +94,11 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.6.2 =
+* When a check fails and the site refuses visitors, the refusal now says the connection couldn't be checked, where it told every visitor to turn off a VPN.
+* A privacy relay such as Cloudflare WARP is no longer refused as a proxy: a relay counts as a relay alone, as it already did for hosting.
+* The settings now know what each paid plan answers: a ticked signal your plan doesn't answer is badged, and Proxy sightings warns when your plan can't count them. The readme and settings say what a free key checks.
 
 = 1.6.1 =
 * Takes Guzzle 8.6.4, the HTTP client the plugin ships, which fixes five security advisories.

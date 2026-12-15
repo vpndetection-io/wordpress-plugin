@@ -2,6 +2,14 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.6.2 - 2026-12-15
+
+### Fixes
+
+- Tell a visitor a failed check failed, not that they are on a VPN ([`1442bc7`](https://github.com/vpndetection-io/wordpress-plugin/commit/1442bc779c3115dfd6bc4b58c3677e6b4f66ee32))
+- Judge a privacy relay as a relay, even where proxies were seen on it ([`6572583`](https://github.com/vpndetection-io/wordpress-plugin/commit/6572583e01d8b5021b568f92d8e094aa24f0ce1f))
+- Read the API's three paid tiers, each answering more signals ([`7a2e700`](https://github.com/vpndetection-io/wordpress-plugin/commit/7a2e700310f150eebaddbd17d23b2756be6dfe97))
+
 ## 1.6.1 - 2026-12-14
 
 ### Fixes
