@@ -163,6 +163,19 @@ final class SignalsTest extends TestCase
         $this->assertTrue(Condition::matches($condition, $keyed), 'the relay signal still matches it');
     }
 
+    /** A WARP exit its users share answers the proxy flags too (104.28.228.77, 2026-12-15): a relay is no proxy. */
+    public function testARelaySeenAsAProxyIsNotAProxy(): void
+    {
+        $warp = new Result(ip: '104.28.228.77', isVpn: false, isBogon: false, isRelay: true,
+            isResproxy: true, resproxy: new ProxyDetail(provider: 'example', hits: 974), isDcproxy: true);
+        $proxies = ['pubproxy', 'resproxy', 'mobproxy', 'dcproxy', 'ispproxy'];
+        $this->assertSame([], Signals::condition($proxies, 3, $warp));
+        $this->assertSame([['isRelay' => true]], Signals::condition([...$proxies, 'relay'], 1, $warp));
+        $notRelay = new Result(ip: '76.38.14.211', isVpn: false, isBogon: false, isRelay: false, isResproxy: true,
+            resproxy: new ProxyDetail(provider: 'example', hits: 117));
+        $this->assertTrue(Condition::matches(Signals::condition($proxies, 3, $notRelay), $notRelay), 'a proxy that is no relay still matches');
+    }
+
     public function testCountries(): void
     {
         $sweden = new Result(ip: '45.83.91.1', isVpn: false, isBogon: false, location: new Location(country: 'SE'));
