@@ -11,10 +11,11 @@ defined('ABSPATH') || exit;
 /**
  * What the plugin can block on, in the order the settings show it.
  *
- * Each signal is one member of a lookup answer. Which plans answer it is the API's to say: a key on the
- * free plan gets `is_vpn`, Tor, relays and the location, and one on a paid plan every flag and the
- * detail behind it, a proxy's sightings included. Since 2026-12-04 a key past its organization's quota
- * or overage cap is refused, which the SDK raises as `quota_exceeded`: a failed lookup.
+ * Each signal is one member of a lookup answer, and which field tier answers it is the API's to say
+ * (`free < starter < scale < max` since 2026-12-14): a free key gets `is_vpn`, Tor, relays and the
+ * location; starter adds `is_hosting`; scale the proxy and service flags and the agent's verdict; max
+ * each proxy's detail, its sightings included. Since 2026-12-04 a key past its organization's quota or
+ * overage cap is refused, which the SDK raises as `quota_exceeded`: a failed lookup.
  *
  * An ISP proxy is a signal of its own beside the datacenter proxy, off by default: it runs in a
  * datacenter on space an internet provider registers, so a site may well judge it more softly.
@@ -27,23 +28,30 @@ defined('ABSPATH') || exit;
 final class Signals
 {
     public const NEEDS_NOTHING = 'none';
-    public const NEEDS_PAID = 'paid';
+    public const NEEDS_STARTER = 'starter';
+    public const NEEDS_SCALE = 'scale';
+
+    /** The API's field tiers, lowest first; a tier it adds later reads as the top one, as the API's own fallback does. */
+    private const TIERS = ['free', 'starter', 'scale', 'max'];
+
+    /** The tier whose answer carries each proxy's detail, the sightings a count bounds. */
+    public const SIGHTINGS_TIER = 'max';
 
     /** @var array<string, array{member: string, detail: string, needs: string}> */
     public const ALL = [
         'vpn' => ['member' => 'isVpn', 'detail' => 'vpn', 'needs' => self::NEEDS_NOTHING],
         'tor' => ['member' => 'isTor', 'detail' => 'tor', 'needs' => self::NEEDS_NOTHING],
-        'pubproxy' => ['member' => 'isPubproxy', 'detail' => 'pubproxy', 'needs' => self::NEEDS_PAID],
-        'resproxy' => ['member' => 'isResproxy', 'detail' => 'resproxy', 'needs' => self::NEEDS_PAID],
-        'mobproxy' => ['member' => 'isMobproxy', 'detail' => 'mobproxy', 'needs' => self::NEEDS_PAID],
-        'dcproxy' => ['member' => 'isDcproxy', 'detail' => 'dcproxy', 'needs' => self::NEEDS_PAID],
-        'ispproxy' => ['member' => 'isIspproxy', 'detail' => 'ispproxy', 'needs' => self::NEEDS_PAID],
-        // A paid plan's alone: the free plan answers neither is_hosting nor, since the API's spec of 2026-11-26, the network's type.
-        'hosting' => ['member' => 'isHosting', 'detail' => 'hosting', 'needs' => self::NEEDS_PAID],
+        'pubproxy' => ['member' => 'isPubproxy', 'detail' => 'pubproxy', 'needs' => self::NEEDS_SCALE],
+        'resproxy' => ['member' => 'isResproxy', 'detail' => 'resproxy', 'needs' => self::NEEDS_SCALE],
+        'mobproxy' => ['member' => 'isMobproxy', 'detail' => 'mobproxy', 'needs' => self::NEEDS_SCALE],
+        'dcproxy' => ['member' => 'isDcproxy', 'detail' => 'dcproxy', 'needs' => self::NEEDS_SCALE],
+        'ispproxy' => ['member' => 'isIspproxy', 'detail' => 'ispproxy', 'needs' => self::NEEDS_SCALE],
+        // A paid tier's alone: the free plan answers neither is_hosting nor, since the API's spec of 2026-11-26, the network's type.
+        'hosting' => ['member' => 'isHosting', 'detail' => 'hosting', 'needs' => self::NEEDS_STARTER],
         'relay' => ['member' => 'isRelay', 'detail' => 'relay', 'needs' => self::NEEDS_NOTHING],
-        'smtp' => ['member' => 'isSmtp', 'detail' => 'smtp', 'needs' => self::NEEDS_PAID],
+        'smtp' => ['member' => 'isSmtp', 'detail' => 'smtp', 'needs' => self::NEEDS_SCALE],
         // The one signal judged on the visitor's User-Agent, which a lookup carries only while an area uses it.
-        'spoofed' => ['member' => 'userAgent', 'detail' => 'userAgent', 'needs' => self::NEEDS_PAID],
+        'spoofed' => ['member' => 'userAgent', 'detail' => 'userAgent', 'needs' => self::NEEDS_SCALE],
         'country' => ['member' => 'location', 'detail' => 'location', 'needs' => self::NEEDS_NOTHING],
     ];
 
@@ -148,12 +156,22 @@ final class Signals
         return $one;
     }
 
-    /**
-     * Whether a plan tier answers a signal on every lookup; null tier is a keyless client, and `free`
-     * the free plan's, which answers every signal only on its account's first lookups each day.
-     */
+    /** Whether a key's field tier answers a signal; a null tier is a keyless client, which answers the free signals alone. */
     public static function served(string $signal, ?string $tier): bool
     {
-        return self::ALL[$signal]['needs'] === self::NEEDS_NOTHING || ($tier !== null && $tier !== 'free');
+        $needs = self::ALL[$signal]['needs'];
+        return $needs === self::NEEDS_NOTHING || ($tier !== null && self::rank($tier) >= self::rank($needs));
+    }
+
+    /** Whether a key's field tier answers the sightings a proxy count bounds. */
+    public static function countsSightings(?string $tier): bool
+    {
+        return $tier !== null && self::rank($tier) >= self::rank(self::SIGHTINGS_TIER);
+    }
+
+    private static function rank(string $tier): int
+    {
+        $rank = array_search($tier, self::TIERS, true);
+        return $rank === false ? count(self::TIERS) - 1 : $rank;
     }
 }

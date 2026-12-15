@@ -96,8 +96,23 @@ final class SignalsTest extends TestCase
             $this->assertFalse(Signals::served($signal, null), "{$signal} without a key");
             $this->assertFalse(Signals::served($signal, 'free'), "{$signal} on a free-plan key");
         }
-        $this->assertTrue(Signals::served('resproxy', 'starter'));
-        $this->assertTrue(Signals::served('smtp', 'starter'));
+        $this->assertTrue(Signals::served('hosting', 'starter'));
+        foreach (['pubproxy', 'resproxy', 'mobproxy', 'dcproxy', 'ispproxy', 'smtp', 'spoofed'] as $signal) {
+            $this->assertFalse(Signals::served($signal, 'starter'), "{$signal} on a starter key");
+            $this->assertTrue(Signals::served($signal, 'scale'), "{$signal} on a scale key");
+            $this->assertTrue(Signals::served($signal, 'max'), "{$signal} on a max key");
+        }
+        $this->assertTrue(Signals::served('resproxy', 'a-tier-added-later'), 'an unknown tier reads as the top one');
+    }
+
+    /** Only the top tier carries each proxy's detail, so only it can count sightings. */
+    public function testOnlyTheTopTierCountsSightings(): void
+    {
+        $this->assertFalse(Signals::countsSightings(null));
+        foreach (['free', 'starter', 'scale'] as $tier) {
+            $this->assertFalse(Signals::countsSightings($tier), $tier);
+        }
+        $this->assertTrue(Signals::countsSightings('max'));
     }
 
     /** An ISP proxy is a signal of its own: the datacenter proxy's term never catches it, and no sighting count bounds it. */

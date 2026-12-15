@@ -183,7 +183,7 @@ final class Page
             return sprintf(__('VPNDetection: your organization\'s quota is used, so %s until it resets.', 'vpndetection'), $visitors);
         }
         /* translators: %s: what happens to visitors meanwhile, such as "visitors are let through unchecked". */
-        return sprintf(__('VPNDetection: your organization\'s checks with every signal are used for this period, so %s until the period resets, or until overage is turned on or raised in Billing.', 'vpndetection'), $visitors);
+        return sprintf(__('VPNDetection: your organization\'s quota is used for this period, so %s until the period resets, or until overage is turned on or raised in Billing.', 'vpndetection'), $visitors);
     }
 
     private function spentMessage(bool $keyless, bool $failClosed): string
@@ -240,7 +240,7 @@ final class Page
         $this->renderAreas($settings, $tier);
         $this->renderMessage($settings);
         $this->renderAllowlist($settings);
-        $this->renderAdvanced($settings);
+        $this->renderAdvanced($settings, $tier);
         submit_button();
         echo '</form>';
     }
@@ -266,7 +266,7 @@ final class Page
             printf(
                 '<a class="button" href="%s" target="_blank" rel="noopener">%s</a>',
                 esc_url(self::console('/billing/plan', 'plan')),
-                $account->plan->tier === 'free' ? esc_html__('Upgrade for every signal', 'vpndetection') : esc_html__('Manage plan', 'vpndetection'),
+                Signals::countsSightings($account->plan->tier) ? esc_html__('Manage plan', 'vpndetection') : esc_html__('Upgrade for more signals', 'vpndetection'),
             );
             if (!$settings->keyInConfig()) {
                 $this->postButton('vpndetection_disconnect', __('Disconnect', 'vpndetection'), 'button-link-delete', __('Disconnect this site? It goes back to checking without an account, which catches no proxies or hosting networks.', 'vpndetection'));
@@ -292,7 +292,7 @@ final class Page
             echo '<p>' . esc_html__('This site uses the API key set as VPNDETECTION_API_KEY in wp-config.php.', 'vpndetection') . '</p></div>';
             return;
         }
-        echo '<p>' . esc_html__('Connect a VPNDetection account to try every signal, the proxies included. A paid plan checks every signal on every visit.', 'vpndetection') . '</p>';
+        echo '<p>' . esc_html__('Connect a VPNDetection account: a free key, with no card, checks for VPNs on every lookup, and a paid plan adds hosting, the proxies and more, at the volume you need.', 'vpndetection') . '</p>';
         echo '<p class="description">' . esc_html__('You can try the plugin without an account: it checks for Tor, privacy relays and countries, and for VPNs on only some lookups.', 'vpndetection') . '</p>';
         printf(
             '<p><button type="button" class="button button-primary" id="vpnd-connect">%s</button> <span id="vpnd-connect-status" aria-live="polite"></span></p>',
@@ -434,7 +434,7 @@ final class Page
         foreach (Signals::keys() as $signal) {
             $badge = '';
             if (!Signals::served($signal, $tier)) {
-                $badge = __('Paid plan', 'vpndetection');
+                $badge = $tier === null || $tier === 'free' ? __('Paid plan', 'vpndetection') : __('Not on your plan', 'vpndetection');
             }
             $list = '';
             if ($signal === 'country' && $countries !== null) {
@@ -591,7 +591,7 @@ final class Page
         );
     }
 
-    private function renderAdvanced(Settings $settings): void
+    private function renderAdvanced(Settings $settings, ?string $tier): void
     {
         $name = Settings::OPTION;
         echo '<details class="vpnd-advanced"><summary><h2>' . esc_html__('Advanced', 'vpndetection') . '</h2></summary>';
@@ -625,8 +625,11 @@ final class Page
             esc_html__('Proxy sightings', 'vpndetection'),
             esc_attr($name),
             (int) $settings->get('min_hits'),
-            esc_html__('Residential, mobile and datacenter proxies count only once an address has been seen in a proxy pool this many times. 1 counts every sighting; a higher number spares home addresses a proxy used once. Counting sightings needs a paid plan or a free key\'s full answers.', 'vpndetection'),
+            esc_html__('Residential, mobile and datacenter proxies count only once an address has been seen in a proxy pool this many times. 1 counts every sighting; a higher number spares home addresses a proxy used once. Only a plan that answers each proxy\'s detail counts sightings: on any other, a number above 1 refuses none of these proxies.', 'vpndetection'),
         );
+        if ($tier !== null && !Signals::countsSightings($tier) && (int) $settings->get('min_hits') > 1) {
+            echo '<div class="notice notice-warning inline"><p>' . esc_html__('This site\'s plan does not answer proxy sightings, so no residential, mobile or datacenter proxy is refused while this is above 1. Set it to 1 to refuse them on the flag alone.', 'vpndetection') . '</p></div>';
+        }
         printf('<tr><th scope="row">%s</th><td><fieldset>', esc_html__('When a check fails', 'vpndetection'));
         printf(
             '<label><input type="radio" name="%s[fail_closed]" value="0"%s> %s</label><br><label><input type="radio" name="%s[fail_closed]" value="1"%s> %s</label>',

@@ -17,7 +17,7 @@ Open Settings > VPNDetection and click Connect with VPNDetection. A tab opens on
 define('VPNDETECTION_API_KEY', 'your-api-key');
 ```
 
-You can try it without an account: it checks for Tor, privacy relays and countries, and for VPNs on only some lookups. A free key keeps the VPN check and answers more, so connect a free account to try every signal, hosting and public, residential, mobile and datacenter proxies included; a paid plan checks every signal on every visit, with how often each proxy was seen. The plans are at [vpndetection.io/pricing](https://vpndetection.io/pricing).
+You can try it without an account: it checks for Tor, privacy relays and countries, and for VPNs on only some lookups. A free key, with no card, checks for VPNs on every lookup. A paid plan, at the volume you need, adds hosting and cloud servers, then the proxies, mail servers and forged crawlers, and at the top how often each proxy was seen; the settings badge any signal your plan doesn't answer. The plans are at [vpndetection.io/pricing](https://vpndetection.io/pricing).
 
 Nothing is checked until you turn an area on.
 
@@ -53,7 +53,7 @@ The settings page shows the address the plugin sees for you, and says so when yo
 
 A page cache answers without running WordPress, so a page checked only on the server would reach whoever the cache serves. A protected page therefore carries a small script that asks the site, from the visitor's browser, whether this visitor may see it; it works with any cache, but not for a visitor who turns scripts off. For pages that must never reach a refused visitor, tick "Keep these pages out of the page cache" and the server checks every visit. A refusal is never cached either way.
 
-Search engines crawl from cloud addresses, so Google's, Bing's, Apple's and DuckDuckGo's published crawler addresses are never refused from your pages. On a paid plan or a free key's full answers, the answer also says whose bot an address is and whether its operator vouches for it, so any search engine's crawler it vouches for is never refused from them either.
+Search engines crawl from cloud addresses, so Google's, Bing's, Apple's and DuckDuckGo's published crawler addresses are never refused from your pages. On a paid plan that answers it, the answer also says whose bot an address is and whether its operator vouches for it, so any search engine's crawler it vouches for is never refused from them either.
 
 ## Costs and failures
 
