@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.6.3 - 2026-12-16
+
+### Fixes
+
+- Name it a VPN and proxy blocker, and open on VPN detection ([`e62f14f`](https://github.com/vpndetection-io/wordpress-plugin/commit/e62f14f8c3bc3f34c4ed696fb6657746b1a79800))
+
 ## 1.6.2 - 2026-12-15
 
 ### Fixes

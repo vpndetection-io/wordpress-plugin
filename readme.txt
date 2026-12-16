@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.2
+Stable tag: 1.6.3
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -94,6 +94,9 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.6.3 =
+* The listing is now named VPNDetection – VPN & Proxy Blocker, so searches for a VPN blocker or VPN detection find it. Nothing in the plugin changed.
 
 = 1.6.2 =
 * When a check fails and the site refuses visitors, the refusal now says the connection couldn't be checked, where it told every visitor to turn off a VPN.
