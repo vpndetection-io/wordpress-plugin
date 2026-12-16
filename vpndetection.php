@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: VPNDetection
+ * Plugin Name: VPNDetection – VPN & Proxy Blocker
  * Plugin URI: https://docs.vpndetection.io/integrations/wordpress
  * Description: Block, hold or flag sign-ins, sign-ups, comments, contact forms, WooCommerce orders and pages from VPNs, proxies, Tor, hosting networks and chosen countries.
  * Version: 1.6.2

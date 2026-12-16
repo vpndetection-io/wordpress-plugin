@@ -1,4 +1,4 @@
-=== VPNDetection ===
+=== VPNDetection – VPN & Proxy Blocker ===
 Contributors: umanshahzad
 Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
@@ -8,7 +8,7 @@ Stable tag: 1.6.2
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
-Block or hold sign-ins, sign-ups, comments, forms, WooCommerce orders and pages from VPNs, proxies, Tor, hosting networks and countries.
+VPN detection for WordPress: block or hold sign-ins, sign-ups, comments, forms, WooCommerce orders and pages from VPNs, proxies, Tor and countries.
 
 == Description ==
 
