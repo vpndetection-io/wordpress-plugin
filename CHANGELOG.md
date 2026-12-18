@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.6.5 - 2026-12-18
+
+### Fixes
+
+- Declare WooCommerce 11.4 tested ([`a897bca`](https://github.com/vpndetection-io/wordpress-plugin/commit/a897bca36aae6920e82e9b895b860cf4c34eadd1))
+
 ## 1.6.4 - 2026-12-17
 
 ### Fixes

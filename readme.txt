@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.4
+Stable tag: 1.6.5
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -94,6 +94,9 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.6.5 =
+* Declares WooCommerce 11.4 tested, so WooCommerce no longer warns that the plugin is untested with it.
 
 = 1.6.4 =
 * Takes Guzzle 8.8.1, the HTTP client the plugin ships, which fixes a security advisory.
