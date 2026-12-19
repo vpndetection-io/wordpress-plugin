@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.5
+Stable tag: 1.6.6
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -94,6 +94,9 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.6.6 =
+* Knows 24 more crawlers by name, so Forged crawlers catches visitors posing as more of them.
 
 = 1.6.5 =
 * Declares WooCommerce 11.4 tested, so WooCommerce no longer warns that the plugin is untested with it.
