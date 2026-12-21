@@ -622,16 +622,16 @@
         },
         {
             "name": "vpndetection/vpndetection",
-            "version": "v5.2.4",
+            "version": "v5.2.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/vpndetection-io/sdk-php.git",
-                "reference": "43f561ae1a9f86573c2d835c79a44f88438a3049"
+                "reference": "042681e84b6d39a1729db8c1584bb511b0fe6cbb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/vpndetection-io/sdk-php/zipball/43f561ae1a9f86573c2d835c79a44f88438a3049",
-                "reference": "43f561ae1a9f86573c2d835c79a44f88438a3049",
+                "url": "https://api.github.com/repos/vpndetection-io/sdk-php/zipball/042681e84b6d39a1729db8c1584bb511b0fe6cbb",
+                "reference": "042681e84b6d39a1729db8c1584bb511b0fe6cbb",
                 "shasum": ""
             },
             "require": {
@@ -684,7 +684,7 @@
                 "issues": "https://github.com/vpndetection-io/sdk-php/issues",
                 "source": "https://github.com/vpndetection-io/sdk-php"
             },
-            "time": "2026-12-19T07:42:50+00:00"
+            "time": "2026-12-21T06:49:40+00:00"
         }
     ],
     "packages-dev": [
