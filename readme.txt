@@ -38,7 +38,7 @@ VPNs, Tor, public proxies, residential proxies, mobile proxies, datacenter proxi
 * Free account: a free key, with no card, checks for VPNs on every lookup, beside Tor, privacy relays and countries, on your organization's quota.
 * Paid plan: at the volume you need, a paid plan adds hosting and cloud servers, then the proxies, mail servers and forged crawlers, and at the top how often each proxy was seen. The settings badge any signal your plan doesn't answer.
 
-Connecting takes one click: sign in on vpndetection.io in the tab that opens and pick a key. The plans are at https://vpndetection.io/pricing.
+Connecting takes one click: sign in on vpndetection.io in the tab that opens and pick a key. The plans are at [vpndetection.io/pricing](https://vpndetection.io/pricing?utm_source=wordpress-org&utm_medium=referral&utm_campaign=listing).
 
 = 🚀 Built to stay out of the way =
 
@@ -57,7 +57,7 @@ Connecting takes one click: sign in on vpndetection.io in the tab that opens and
 == Installation ==
 
 1. Install VPNDetection from Plugins > Add New, and activate it.
-2. Open Settings > VPNDetection and click Connect with VPNDetection, or paste an API key from https://app.vpndetection.io.
+2. Open Settings > VPNDetection and click Connect with VPNDetection, or paste an API key from [app.vpndetection.io](https://app.vpndetection.io/?utm_source=wordpress-org&utm_medium=referral&utm_campaign=listing).
 3. Tick what to block, set each area you want checked to Log only, and watch the Activity tab for a few days.
 4. Switch the areas you're happy with to Block, Hold or Spam.
 
@@ -253,10 +253,10 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 
 == External services ==
 
-This plugin uses the VPNDetection API, run by VPNDetection (https://vpndetection.io), to tell what kind of network an IP address belongs to.
+This plugin uses the VPNDetection API, run by VPNDetection ([vpndetection.io](https://vpndetection.io/?utm_source=wordpress-org&utm_medium=referral&utm_campaign=listing)), to tell what kind of network an IP address belongs to.
 
 * When a visitor uses an area you turned on (signs in, creates an account, asks for a password reset, comments, sends a contact form, places an order or opens a protected page), the plugin sends the visitor's IP address, with your API key if you added one, to https://api.vpndetection.io. The answer is kept on your site for six hours, so the same address is not sent again within that time. While an area blocks forged crawlers, a user agent naming a crawler is sent with the address, for at most four such user agents per address in six hours, and the answer is kept for that address and user agent.
 * When you click Check my address on the plugin's settings page, it sends your own IP address the same way. Opening that page reads your plan and usage with your API key.
-* When you click Connect with VPNDetection, the plugin asks https://api.vpndetection.io for a sign-in code and opens https://app.vpndetection.io in your browser, where you sign in and pick an API key, which is then sent back to your site.
+* When you click Connect with VPNDetection, the plugin asks https://api.vpndetection.io for a sign-in code and opens [app.vpndetection.io](https://app.vpndetection.io/?utm_source=wordpress-org&utm_medium=referral&utm_campaign=listing) in your browser, where you sign in and pick an API key, which is then sent back to your site.
 
-VPNDetection's terms of service: https://vpndetection.io/terms. Its privacy policy: https://vpndetection.io/privacy.
+VPNDetection's terms of service: [vpndetection.io/terms](https://vpndetection.io/terms?utm_source=wordpress-org&utm_medium=referral&utm_campaign=listing). Its privacy policy: [vpndetection.io/privacy](https://vpndetection.io/privacy?utm_source=wordpress-org&utm_medium=referral&utm_campaign=listing).
