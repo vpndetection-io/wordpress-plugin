@@ -1,9 +1,9 @@
-# [<img src="https://s3.vpndetection.io/vpndetection-public/brand/mark.svg" alt="VPNDetection" height="28"/>](https://vpndetection.io/) VPNDetection WordPress Plugin
+# [<img src="https://s3.vpndetection.io/vpndetection-public/brand/mark.svg" alt="VPNDetection" height="28"/>](https://vpndetection.io/?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin) VPNDetection WordPress Plugin
 
 [![release](https://img.shields.io/github/v/release/vpndetection-io/wordpress-plugin)](CHANGELOG.md)
 [![license](https://img.shields.io/github/license/vpndetection-io/wordpress-plugin)](LICENSE)
 
-The official [VPNDetection](https://vpndetection.io) plugin for [WordPress](https://wordpress.org).
+The official [VPNDetection](https://vpndetection.io/?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin) plugin for [WordPress](https://wordpress.org).
 
 It blocks, holds or flags visitors who come through VPNs, proxies, Tor and hosting networks, where you choose: sign-in, sign-ups, password resets, comments, contact forms, WooCommerce checkout and pages.
 
@@ -11,13 +11,13 @@ It blocks, holds or flags visitors who come through VPNs, proxies, Tor and hosti
 
 Download `vpndetection-<version>.zip` from the [latest release](https://github.com/vpndetection-io/wordpress-plugin/releases/latest) and upload it under Plugins > Add New > Upload Plugin, then activate it. It needs WordPress 6.4 or newer and PHP 8.2 or newer.
 
-Open Settings > VPNDetection and click Connect with VPNDetection. A tab opens on vpndetection.io where you sign in, or sign up for free, and pick one of your API keys; the plugin is handed that key, with nothing to copy. If you'd rather paste a key, the same box takes one from the [console](https://app.vpndetection.io), and a site that keeps secrets out of its database can set it in `wp-config.php` instead:
+Open Settings > VPNDetection and click Connect with VPNDetection. A tab opens on vpndetection.io where you sign in, or sign up for free, and pick one of your API keys; the plugin is handed that key, with nothing to copy. If you'd rather paste a key, the same box takes one from the [console](https://app.vpndetection.io/?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin), and a site that keeps secrets out of its database can set it in `wp-config.php` instead:
 
 ```php
 define('VPNDETECTION_API_KEY', 'your-api-key');
 ```
 
-You can try it without an account: it checks for Tor, privacy relays and countries, and for VPNs on only some lookups. A free key, with no card, checks for VPNs on every lookup. A paid plan, at the volume you need, adds hosting and cloud servers, then the proxies, mail servers and forged crawlers, and at the top how often each proxy was seen; the settings badge any signal your plan doesn't answer. The plans are at [vpndetection.io/pricing](https://vpndetection.io/pricing).
+You can try it without an account: it checks for Tor, privacy relays and countries, and for VPNs on only some lookups. A free key, with no card, checks for VPNs on every lookup. A paid plan, at the volume you need, adds hosting and cloud servers, then the proxies, mail servers and forged crawlers, and at the top how often each proxy was seen; the settings badge any signal your plan doesn't answer. The plans are at [vpndetection.io/pricing](https://vpndetection.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin).
 
 Nothing is checked until you turn an area on.
 
@@ -61,7 +61,7 @@ Each address is looked up at most once every six hours, in the object cache if t
 
 ## For developers
 
-`vpndetection_visitor()` returns the API's answer for the current visitor as an array, keyed as the [API reference](https://docs.vpndetection.io/api) names it, or `null` when there is none:
+`vpndetection_visitor()` returns the API's answer for the current visitor as an array, keyed as the [API reference](https://docs.vpndetection.io/api?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin) names it, or `null` when there is none:
 
 ```php
 $visitor = vpndetection_visitor();
@@ -74,7 +74,7 @@ It is looked up once a request and counts against your organization's quota like
 
 | Hook | Does |
 |---|---|
-| `vpndetection_condition` (filter) | The rule an area blocks on, in the [PHP SDK](https://docs.vpndetection.io/integrations/php)'s condition format, with the area and its signals. Return your own to reach the evidence, such as `[['isVpn' => true, 'vpn' => ['provider' => ['nordvpn', 'expressvpn']]]]` |
+| `vpndetection_condition` (filter) | The rule an area blocks on, in the [PHP SDK](https://docs.vpndetection.io/integrations/php?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin)'s condition format, with the area and its signals. Return your own to reach the evidence, such as `[['isVpn' => true, 'vpn' => ['provider' => ['nordvpn', 'expressvpn']]]]` |
 | `vpndetection_verdict` (filter) | A caught visitor, before the area acts. Return `null` to let them through |
 | `vpndetection_flagged` (action) | Every visitor an area caught, as an array: the area, what it did, the signals, the address and the answer |
 | `vpndetection_client_ip` (filter) | The visitor's address, for an edge that names it some other way |
@@ -82,7 +82,7 @@ It is looked up once a request and counts against your organization's quota like
 
 ## What it sends
 
-The plugin calls the VPNDetection API at `https://api.vpndetection.io`. For each area you turn on, it sends the visitor's IP address, and your API key if you added one, when a visitor uses that area, at most once per address every six hours. While an area blocks forged crawlers, it sends the visitor's user agent too when it names a crawler, for at most four such user agents per address every six hours. The settings page also sends your own address the same way when you click Check my address, and reads your plan and usage. Connect with VPNDetection asks the API for a sign-in code and opens `https://app.vpndetection.io` in your browser. Nothing else leaves your site. Our terms are at https://vpndetection.io/terms and our privacy policy at https://vpndetection.io/privacy, and the plugin adds a suggested paragraph to your own privacy policy under Settings > Privacy.
+The plugin calls the VPNDetection API at `https://api.vpndetection.io`. For each area you turn on, it sends the visitor's IP address, and your API key if you added one, when a visitor uses that area, at most once per address every six hours. While an area blocks forged crawlers, it sends the visitor's user agent too when it names a crawler, for at most four such user agents per address every six hours. The settings page also sends your own address the same way when you click Check my address, and reads your plan and usage. Connect with VPNDetection asks the API for a sign-in code and opens `https://app.vpndetection.io` in your browser. Nothing else leaves your site. Our terms are at [vpndetection.io/terms](https://vpndetection.io/terms?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin) and our privacy policy at [vpndetection.io/privacy](https://vpndetection.io/privacy?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin), and the plugin adds a suggested paragraph to your own privacy policy under Settings > Privacy.
 
 ## Building from source
 
@@ -102,7 +102,7 @@ There are official VPNDetection client libraries available for many languages in
 
 VPN Detection API: Accurate anonymity detection identifying VPNs, residential proxies, hosting servers, Tor nodes, CDNs, relays and more.
 
-[<picture><source media="(prefers-color-scheme: dark)" srcset="https://s3.vpndetection.io/vpndetection-public/brand/logo-dark.svg"><img src="https://s3.vpndetection.io/vpndetection-public/brand/logo.svg" alt="VPNDetection" height="40"/></picture>](https://vpndetection.io/)
+[<picture><source media="(prefers-color-scheme: dark)" srcset="https://s3.vpndetection.io/vpndetection-public/brand/logo-dark.svg"><img src="https://s3.vpndetection.io/vpndetection-public/brand/logo.svg" alt="VPNDetection" height="40"/></picture>](https://vpndetection.io/?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin)
 
 ## License
 
