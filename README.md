@@ -27,11 +27,12 @@ The service's name and the hosting network are there because this shop has [a pa
 
 **Your connection**, at the top of the settings, is the address the plugin has for you. It should be [your own](https://vpndetection.io/tools/vpn-proxy-check?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin). If it's your proxy's, every visitor looks like that proxy, and if the box calls it private, nobody is checked at all.
 
-You don't have to set anything for Cloudflare, or for a load balancer or nginx on your server's own network that passes the visitor on in `X-Forwarded-For` or `X-Real-IP`. Two cases need a choice under **Advanced** > **Visitor address**:
+You don't have to set anything for Cloudflare, or for a load balancer or nginx on your server's own network that adds the visitor to `X-Forwarded-For`, or replaces that header. Three cases need a choice under **Advanced** > **Visitor address**:
 
 | In front of your site | Choose |
 | --- | --- |
 | Cloudflare, then a load balancer with a public address of its own (Google Cloud's is one) | **Behind Cloudflare**. Your server then has to take traffic from Cloudflare alone, because your proxies pass on that header whoever wrote it |
+| An nginx or another proxy of your own that sets only `X-Real-IP` | **Behind another proxy, CDN or load balancer**, with that header. It passes on the `X-Forwarded-For` a visitor wrote, and until you choose, the plugin reads that one first and checks whatever address is in it |
 | Another CDN or proxy | **Behind another proxy, CDN or load balancer**, with its addresses and the header it writes |
 
 A forwarding header from anywhere else is ignored, and the settings say so when your own request carried one.
