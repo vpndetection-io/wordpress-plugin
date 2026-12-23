@@ -112,18 +112,31 @@ $bot = fn (string $provider, string $name, string $agent, array $categories, str
     'first_seen' => '2026-11-15', 'last_seen' => '2026-11-22',
 ];
 $class = ['provider' => '', 'confidence' => 'high', 'last_seen' => '2026-10-23'];
+// A web server on a port of the address. A VPN's server and a home router both run one, so the VPN visitor and
+// the clean one carry it, which puts a list in the answer behind every area.
+$web = fn (int $port, string $title): array => [
+    'port' => $port, 'tls_ok' => $port === 443, 'session_ok' => true, 'status_code' => 200, 'server' => 'nginx',
+    'location' => '', 'title' => $title, 'cert_subject_cn' => '', 'cert_subject_o' => '', 'cert_issuer_dn' => '',
+    'cert_browser_trusted' => false, 'tls_version' => $port === 443 ? 'TLSv1.3' : '', 'first_seen' => '2026-10-23',
+    'last_seen' => '2026-11-20',
+];
 $proxy = fn (int $hits): array => [
     'provider' => 'ippeak', 'first_seen' => '2026-08-06', 'last_seen' => '2026-10-16',
     'hits' => $hits, 'hits_days_pct' => 2, 'providers_num' => 1,
 ];
 switch ($ip) {
     case '45.83.91.1':
-        $flags['is_vpn'] = $flags['is_hosting'] = true;
+        $flags['is_vpn'] = $flags['is_hosting'] = $flags['is_web'] = true;
         $details['vpn'] = ['provider' => 'nordvpn', 'last_seen' => '2026-10-24', 'confidence' => 'high'];
         $details['hosting'] = ['provider' => 'm247'] + $class;
+        $details['web'] = [$web(80, ''), $web(443, '')];
         $location = ['country' => 'SE', 'country_name' => 'Sweden', 'timezone' => 'Europe/Stockholm'] + $location;
         $asn = ['asn' => 9009, 'name' => 'M247 Europe SRL', 'domain' => 'm247global.com', 'type' => 'hosting', 'prefix' => '45.83.91.0/24',
             'country' => 'RO', 'rpki_status' => 'valid'];
+        break;
+    case '81.2.69.142':
+        $flags['is_web'] = true;
+        $details['web'] = [$web(80, 'Router login')];
         break;
     case '185.220.101.1':
         $flags['is_tor'] = $flags['is_hosting'] = true;
