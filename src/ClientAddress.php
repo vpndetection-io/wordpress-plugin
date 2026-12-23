@@ -74,10 +74,12 @@ final class ClientAddress
                 ?? $this->named($server, 'X-Real-IP', $peer, [])
                 ?? $peer;
         }
-        if (!Address::inBlocks($caller, self::cloudflare())) {
+        $visitor = Address::normalize($server[self::HEADERS['CF-Connecting-IP']] ?? '');
+        if ($visitor === null) {
             return $caller;
         }
-        return Address::normalize($server[self::HEADERS['CF-Connecting-IP']] ?? '') ?? $caller;
+        // Where no hop shows a public address no one could be checked, so believing the header there opens nothing.
+        return Bogon::isBogon($caller) || Address::inBlocks($caller, self::cloudflare()) ? $visitor : $caller;
     }
 
     /**

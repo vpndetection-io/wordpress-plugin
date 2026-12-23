@@ -38,7 +38,15 @@ final class ClientAddressTest extends TestCase
         $forged = ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_CF_CONNECTING_IP' => '8.8.8.8'];
         $this->assertSame(self::VISITOR, $auto->resolve($forged + ['HTTP_X_FORWARDED_FOR' => self::VISITOR]));
         $this->assertSame(self::VISITOR, $auto->resolve($forged + ['HTTP_X_REAL_IP' => self::VISITOR]));
-        $this->assertSame('127.0.0.1', $auto->resolve($forged));
+    }
+
+    /** A container's network can hide every caller, Cloudflare's edge too, and no one is checked at a private address. */
+    public function testAutoBelievesCloudflareWhereNoHopShowsAPublicAddress(): void
+    {
+        $auto = new ClientAddress(ClientAddress::AUTO);
+        $server = ['REMOTE_ADDR' => '172.18.0.3', 'HTTP_CF_CONNECTING_IP' => self::VISITOR];
+        $this->assertSame(self::VISITOR, $auto->resolve($server));
+        $this->assertSame(self::VISITOR, $auto->resolve($server + ['HTTP_X_FORWARDED_FOR' => '172.17.0.1']));
     }
 
     public function testAutoBelievesCloudflareThroughTheSitesOwnProxy(): void

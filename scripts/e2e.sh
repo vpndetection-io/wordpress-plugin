@@ -348,6 +348,9 @@ echo "==> the visitor's address"
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block)}"
 out="$(docker exec "${run}-cli" curl -sS -i -H "X-Forwarded-For: ${VPN}" -H "CF-Connecting-IP: ${CLEAN}" http://wp/wp-login.php -d 'log=x&pwd=y')"
 check "a CF-Connecting-IP the site's own proxy passed on is not believed" "$out" "$MESSAGE"
+check "  ... and the settings say so to an administrator whose own request carries one" \
+    "$(visit "$CLEAN" -b /tmp/vpnd-admin -H "CF-Connecting-IP: ${VPN}" 'http://wp/wp-admin/options-general.php?page=vpndetection')" \
+    "which the plugin does not believe, since it came through ${CLEAN}"
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"proxy\":\"direct\"}"
 check_not "Direct ignores X-Forwarded-For" "$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"proxy\":\"cloudflare\"}"
