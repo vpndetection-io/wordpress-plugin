@@ -8,7 +8,8 @@ What each release changed for you, newest first. Each line is a commit's summary
 
 - Fix the critical error for visitors whose address runs a web server, on a paid plan that answers which addresses do ([`3c50d92`](https://github.com/vpndetection-io/wordpress-plugin/commit/3c50d92965a145e8909dc8e46313785704c963ea))
   - Every area that was on showed it, even on Log only, to visitors on a VPN and off one.
-- Count any fault inside a check as a failed check: the visitor is let through, or refused if you chose that, and PHP's error log says what broke ([`a0e6fee`](https://github.com/vpndetection-io/wordpress-plugin/commit/a0e6fee57975395554c5e55c789c7f1c1d87d8a9))
+- Count any fault inside a check as a failed check: the visitor is let through, or refused if you chose that, and PHP's error log says what broke ([`a0e6fee`](https://github.com/vpndetection-io/wordpress-plugin/commit/a0e6fee57975395554c5e55c789c7f1c1d87d8a9), [`4126280`](https://github.com/vpndetection-io/wordpress-plugin/commit/41262802f6e795a153d507055a4c39d5ce29f621), [`bbad9cb`](https://github.com/vpndetection-io/wordpress-plugin/commit/bbad9cb22f93c78add715ce94c49eba3343e6fe9))
+- Say "unknown address" in Activity and order notes where a check failed before it had one ([`624b64c`](https://github.com/vpndetection-io/wordpress-plugin/commit/624b64ca62356023fee58444a51a4cfb472a6210))
 
 ## 1.6.10 - 2026-12-23
 
