@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.8
+Stable tag: 1.6.9
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -94,6 +94,11 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.6.9 =
+* Checks visitors again on a site whose proxy sits on a link-local IPv6 address. The plugin couldn't read that address, so it checked no one.
+* Knows 14 more crawlers by name, so Forged crawlers catches visitors posing as more of them.
+* Keeps nothing in the database for a private address that claims to be a crawler.
 
 = 1.6.8 =
 * Reads an IPv6 address that carries a network zone as the address alone.

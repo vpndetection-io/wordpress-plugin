@@ -2,6 +2,14 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.6.9 - 2026-12-23
+
+### Fixes
+
+- Read a proxy's zoned IPv6 address, and keep no record of private ones ([`8701e31`](https://github.com/vpndetection-io/wordpress-plugin/commit/8701e31ef2a8ec7152586fff49f4b308cbd94fe3))
+- Bundle vpndetection 5.2.7 ([`aed905e`](https://github.com/vpndetection-io/wordpress-plugin/commit/aed905e407017a3a7d3c507c0879c6e4a81edb48))
+- Settings: say what the Tor check covers ([`546649b`](https://github.com/vpndetection-io/wordpress-plugin/commit/546649bee40b8d1322aec53080d05e7f4b9aadf0))
+
 ## 1.6.8 - 2026-12-22
 
 ### Fixes
