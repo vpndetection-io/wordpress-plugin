@@ -2,6 +2,14 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.6.11 - 2026-12-23
+
+### Fixes
+
+- Fix the critical error for visitors whose address runs a web server, on a paid plan that answers which addresses do ([`3c50d92`](https://github.com/vpndetection-io/wordpress-plugin/commit/3c50d92965a145e8909dc8e46313785704c963ea))
+  - Every area that was on showed it, even on Log only, to visitors on a VPN and off one.
+- Count any fault inside a check as a failed check: the visitor is let through, or refused if you chose that, and PHP's error log says what broke ([`a0e6fee`](https://github.com/vpndetection-io/wordpress-plugin/commit/a0e6fee57975395554c5e55c789c7f1c1d87d8a9))
+
 ## 1.6.10 - 2026-12-23
 
 ### Fixes

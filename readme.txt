@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.10
+Stable tag: 1.6.11
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -94,6 +94,10 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.6.11 =
+* Fixes a critical error on sites whose paid plan answers which addresses run a web server, as an office's, a home router's or a VPN's can. A visitor from one got WordPress's error page in every area that was on, even on Log only.
+* Any fault inside a check now counts as a failed check: the visitor is let through, or refused if you chose that under Advanced, and PHP's error log says what broke.
 
 = 1.6.10 =
 * Closes a way past the plugin on a site behind its own proxy, such as nginx or a hosting panel's: a visitor could send Cloudflare's header and choose the address that was checked.
