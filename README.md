@@ -3,98 +3,130 @@
 [![release](https://img.shields.io/github/v/release/vpndetection-io/wordpress-plugin)](CHANGELOG.md)
 [![license](https://img.shields.io/github/license/vpndetection-io/wordpress-plugin)](LICENSE)
 
-The official [VPNDetection](https://vpndetection.io/?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin) plugin for [WordPress](https://wordpress.org).
-
-It blocks, holds or flags visitors who come through VPNs, proxies, Tor and hosting networks, where you choose: sign-in, sign-ups, password resets, comments, contact forms, WooCommerce checkout and pages.
+Stop fake sign-ups, comment spam and bad orders on WordPress by where they come from: VPNs, proxies, Tor and hosting networks. The official [VPNDetection](https://vpndetection.io/?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin) plugin looks at a visitor's address when they sign in, comment or order, then lets them by, holds what they sent for you to look at, or turns them away. It changes nothing on your site until you switch an area on.
 
 ## Getting Started
 
-Download `vpndetection-<version>.zip` from the [latest release](https://github.com/vpndetection-io/wordpress-plugin/releases/latest) and upload it under Plugins > Add New > Upload Plugin, then activate it. It needs WordPress 6.4 or newer and PHP 8.2 or newer.
+In your admin, open **Plugins** > **Add Plugin**, search for VPNDetection, then install and activate it (or run `wp plugin install vpndetection --activate`). The zip is on each [release](https://github.com/vpndetection-io/wordpress-plugin/releases/latest) too. You need WordPress 6.4 and PHP 8.2, or newer.
 
-Open Settings > VPNDetection and click Connect with VPNDetection. A tab opens on vpndetection.io where you sign in, or sign up for free, and pick one of your API keys; the plugin is handed that key, with nothing to copy. If you'd rather paste a key, the same box takes one from the [console](https://app.vpndetection.io/?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin), and a site that keeps secrets out of its database can set it in `wp-config.php` instead:
+Next, **Settings** > **VPNDetection** has a **Connect with VPNDetection** button. In the tab it opens you log in, or make a free account with no card, and choose which key the plugin gets. A key you already have goes under **Or paste an API key**, or into `wp-config.php` if that is where your secrets live:
 
 ```php
 define('VPNDETECTION_API_KEY', 'your-api-key');
 ```
 
-You can try it without an account: it checks for Tor, privacy relays and countries, and for VPNs on only some lookups. A free key, with no card, checks for VPNs on every lookup. A paid plan, at the volume you need, adds hosting and cloud servers, then the proxies, mail servers and forged crawlers, and at the top how often each proxy was seen; the settings badge any signal your plan doesn't answer. The plans are at [vpndetection.io/pricing](https://vpndetection.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin).
+A free key recognizes VPNs, Tor, privacy relays and countries. Say you sell ceramics with WooCommerce and set **Checkout** to **Hold the order for review**. An order that comes through NordVPN is paid as usual, then waits **On hold** with this note:
 
-Nothing is checked until you turn an area on.
-
-## What it checks
-
-| Area | Covers | Can |
-|---|---|---|
-| Sign-in | wp-login.php, front-end login forms that sign in through WordPress (WooCommerce's My Account among them), XML-RPC | log, block |
-| New accounts | WordPress's registration page, a network's sign-up, WooCommerce's My Account | log, block |
-| Password resets | WordPress's and WooCommerce's | log, block |
-| Comments | comments from visitors who aren't signed in | log, hold for moderation, mark as spam, block |
-| Contact forms | Contact Form 7, WPForms and Fluent Forms | log, block |
-| Checkout | WooCommerce, classic and block checkout | log, hold the order for review, refuse the order |
-| Pages | the whole site, or the post types and path prefixes you choose, for visitors who aren't signed in | log, block with a message or a redirect |
-
-Start an area on Log only: the Activity tab then lists who it would have caught, and one click there puts an address on the allowlist. A held order is paid as usual and then stays On hold instead of going to Processing, with a note saying what the connection was. Administrators can always sign in, whatever their connection, unless you untick that.
-
-## What to block
-
-VPNs, Tor, public proxies, residential proxies, mobile proxies, datacenter proxies, hosting and cloud servers, privacy relays such as iCloud Private Relay, addresses that run a mail server, forged crawlers, and the countries you list by their two-letter codes. Every area blocks on the same list unless you give it one of its own, so comments can catch hosting servers while sign-in leaves them alone. A privacy relay counts as a relay alone, even where it runs on a hosting network or proxies have been seen through it, so iCloud Private Relay and Cloudflare WARP visitors aren't refused as hosting or as proxies. The settings mark each signal your plan doesn't answer, since an absent answer can never match. A visitor refused for their country alone is told the site isn't available there, rather than to turn off a VPN. Forged crawlers, on a paid plan or a free key's full answers, refuses a client whose user agent claims a crawler, such as Googlebot, from an address that crawler doesn't use; while an area uses it, a lookup carries the visitor's user agent when it names a crawler, never a browser's, for at most four crawler agents per address every six hours, and a crawler an address claims past those is refused if one before it was.
-
-Residential, mobile and datacenter proxies can also be held to a number of sightings: at 3, an address counts only once it has been seen in a proxy pool three times, which spares a home connection that was rented out once.
-
-The allowlist takes addresses, CIDR blocks and whole networks by their AS number (`AS64500`), one per line. An address or block on it is never looked up at all.
-
-## The visitor's address
-
-Behind a proxy on your server's private network, such as a load balancer or a local nginx, the plugin reads `X-Forwarded-For` from the right, taking the first address that isn't one of your own hops. Where that address, or whoever connects directly, is Cloudflare, it reads the visitor from `CF-Connecting-IP`. Your proxy has to add to `X-Forwarded-For` or replace it, as Apache does and as nginx does with `$proxy_add_x_forwarded_for`. If it only sets `X-Real-IP`, name that header under Advanced. Anything else in front of the site, with public addresses of its own, has to be named under Advanced > Visitor address, with the header it writes. Until it is, every visitor looks like that proxy.
-
-If your site is behind Cloudflare and then a load balancer that adds its own public address, as Google Cloud's does, choose **Behind Cloudflare** there. Choose it only where your server takes traffic from Cloudflare alone, since it believes the header from any proxy of yours.
-
-The settings page shows the address the plugin sees for you, and says so when your own request carried a forwarding header it didn't believe.
-
-## Page caches
-
-A page cache answers without running WordPress, so a page checked only on the server would reach whoever the cache serves. A protected page therefore carries a small script that asks the site, from the visitor's browser, whether this visitor may see it; it works with any cache, but not for a visitor who turns scripts off. For pages that must never reach a refused visitor, tick "Keep these pages out of the page cache" and the server checks every visit. A refusal is never cached either way.
-
-Search engines crawl from cloud addresses, so Google's, Bing's, Apple's and DuckDuckGo's published crawler addresses are never refused from your pages. On a paid plan that answers it, the answer also says whose bot an address is and whether its operator vouches for it, so any search engine's crawler it vouches for is never refused from them either.
-
-## Costs and failures
-
-Each address is looked up at most once every six hours, in the object cache if the site has one and in transients if not, and only for areas that are on. A lookup waits at most 2.5 seconds. If VPNDetection can't be reached in that time, or refuses the site's key, the visitor is let through and the settings say why; Advanced can switch that to refusing them. Once your organization's checks with every signal are used, a free key's for the day or a paid plan's for its period, every check fails that way until they reset, and the settings, the Dashboard and PHP's error log say so.
-
-## For developers
-
-`vpndetection_visitor()` returns the API's answer for the current visitor as an array, keyed as the [API reference](https://docs.vpndetection.io/api?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin) names it, or `null` when there is none:
-
-```php
-$visitor = vpndetection_visitor();
-if (($visitor['is_vpn'] ?? false) && ($visitor['location']['country'] ?? '') !== 'DE') {
-    // ...
-}
+```text
+VPNDetection: placed through VPNs (nordvpn), Hosting and cloud servers, from 37.120.211.123. Held for review: it stays On hold instead of going to Processing.
 ```
 
-It is looked up once a request and counts against your organization's quota like any check.
+The service's name and the hosting network are there because this shop has [a paid plan that answers them](https://vpndetection.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin).
 
-| Hook | Does |
-|---|---|
-| `vpndetection_condition` (filter) | The rule an area blocks on, in the [PHP SDK](https://docs.vpndetection.io/integrations/php?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin)'s condition format, with the area and its signals. Return your own to reach the evidence, such as `[['isVpn' => true, 'vpn' => ['provider' => ['nordvpn', 'expressvpn']]]]` |
-| `vpndetection_verdict` (filter) | A caught visitor, before the area acts. Return `null` to let them through |
-| `vpndetection_flagged` (action) | Every visitor an area caught, as an array: the area, what it did, the signals, the address and the answer |
-| `vpndetection_client_ip` (filter) | The visitor's address, for an edge that names it some other way |
-| `vpndetection_cache_ttl` (filter) | Seconds an answer is kept, 21600 by default |
+## Check that it sees your visitors and not your proxy
 
-## What it sends
+**Your connection**, at the top of the settings, is the address the plugin has for you. It should be [your own](https://vpndetection.io/tools/vpn-proxy-check?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin). If it's your proxy's, every visitor looks like that proxy, and if the box calls it private, nobody is checked at all.
 
-The plugin calls the VPNDetection API at `https://api.vpndetection.io`. For each area you turn on, it sends the visitor's IP address, and your API key if you added one, when a visitor uses that area, at most once per address every six hours. While an area blocks forged crawlers, it sends the visitor's user agent too when it names a crawler, for at most four such user agents per address every six hours. The settings page also sends your own address the same way when you click Check my address, and reads your plan and usage. Connect with VPNDetection asks the API for a sign-in code and opens `https://app.vpndetection.io` in your browser. Nothing else leaves your site. Our terms are at [vpndetection.io/terms](https://vpndetection.io/terms?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin) and our privacy policy at [vpndetection.io/privacy](https://vpndetection.io/privacy?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin), and the plugin adds a suggested paragraph to your own privacy policy under Settings > Privacy.
+You don't have to set anything for Cloudflare, or for a load balancer or nginx on your server's own network that passes the visitor on in `X-Forwarded-For` or `X-Real-IP`. Two cases need a choice under **Advanced** > **Visitor address**:
+
+| In front of your site | Choose |
+| --- | --- |
+| Cloudflare, then a load balancer with a public address of its own (Google Cloud's is one) | **Behind Cloudflare**. Your server then has to take traffic from Cloudflare alone, because your proxies pass on that header whoever wrote it |
+| Another CDN or proxy | **Behind another proxy, CDN or load balancer**, with its addresses and the header it writes |
+
+A forwarding header from anywhere else is ignored, and the settings say so when your own request carried one.
+
+## Spend the first week on Log only
+
+You probably don't know yet how many of your own customers use a VPN. So set each area you care about to **Log only** and leave it for a week. Visitors notice nothing, while the **Activity** tab collects whoever would have been stopped, with their network and what they were doing. An order gets a note like the one above and goes on as usual. If you recognize somebody, **Allow this address** lets them by for good. After that, pick the mildest action that solves your problem:
+
+| Area | Who it checks | Beyond Log only, it can |
+| --- | --- | --- |
+| **Sign-in** | people on `wp-login.php` and in any form that signs them in through WordPress, such as WooCommerce's **My account**, and apps on XML-RPC | refuse |
+| **New accounts** | sign-ups on WordPress, a multisite network and **My account** | refuse |
+| **Password resets** | whoever asks for the email | refuse |
+| **Comments** | commenters who aren't signed in, but no pingbacks, since those always come from a server | hold for moderation, mark as spam, refuse |
+| **Contact forms** | senders in Contact Form 7, WPForms and Fluent Forms | refuse |
+| **Checkout** | buyers in WooCommerce's classic and block checkout | hold the order, refuse it |
+| **Pages** | readers who aren't signed in, on the whole site or on the post types and paths you name | refuse, or send them to a page of yours |
+
+Some of this you'd otherwise find out from a customer:
+
+- Sign-in is judged after the password check, so a refusal never tells a stranger that the password was right. Administrators get in from anywhere unless you untick **Administrators can always sign in**. If you untick it and lock yourself out, rename the folder `wp-content/plugins/vpndetection` and the plugin is off.
+- A tool with an application password for the REST API isn't signing in, so nothing checks it. An app on XML-RPC is checked, and all it hears is that the password is wrong.
+- **Mark as spam** and **Block** come to the same thing for a contact form. Your own message, from **What a refused visitor sees**, appears in WPForms and Fluent Forms. Contact Form 7 only says that something went wrong.
+
+## Who you'd stop by mistake
+
+Under **What to block**, VPNs, Tor, hosting networks and the public, residential and datacenter proxies are ticked from the start. Mobile proxies, ISP proxies and mail servers aren't. The list holds for every area, except one where you tick **Block on different signals here**. A signal marked **Paid plan** or **Not on your plan** catches nobody until your key answers it.
+
+- **Leave Privacy relays unticked.** That is where people with iCloud Private Relay on their iPhone show up, along with [offices behind a company gateway](https://docs.vpndetection.io/guides/relays?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin). They then get in even if their address belongs to a hosting network or was seen in a proxy pool.
+- **Residential proxies also catches people on phones.** A phone network puts a crowd behind one address, and a single phone in it that works for a proxy service is enough. Hold or log here rather than refuse, or use the first filter further down. **Proxy sightings**, under **Advanced**, waits until an address has been seen that many times, but on a key that doesn't answer each proxy's details any number above 1 stops these proxies from matching at all.
+- **Countries** takes two-letter codes and tells the visitor that the site isn't available there. Tick VPNs too, or a VPN gets them round it.
+- **Forged crawlers** refuses a visitor who claims to be Googlebot from an address that Google doesn't use. It's off at first.
+
+The allowlist takes addresses, blocks such as `198.51.100.0/24` and networks by AS number (`AS64500`), one a line.
+
+## When no answer comes
+
+People get in unchecked when a lookup takes more than 2.5 seconds, when your key is refused, when your [quota](https://docs.vpndetection.io/api/rate-limits?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin#past-your-quota) is used, and when something inside the plugin breaks. The key and the quota are yours to fix, so the Dashboard says so until lookups work again. PHP's error log hears about the quota and about anything that broke.
+
+If letting a stranger in costs you more than losing a customer, set **When a check fails** under **Advanced** to **Refuse the visitor**. Each area then treats them like anybody else it catches, so a checkout on hold holds the order. Somebody who is refused reads that their connection couldn't be checked and to try again in a minute.
+
+## Whole pages, caches and Google
+
+A page cache answers without WordPress, so a check on the server alone would miss most visitors. A page you protect therefore brings a small script that asks your site, from the visitor's browser, whether they may see it. Any cache works with that, though somebody who turns scripts off gets past it. Where that matters, tick **Keep these pages out of the page cache**, and your server checks each visit itself.
+
+Google's, Bing's, Apple's and DuckDuckGo's crawlers are never refused from your pages, and neither is another search engine's that proves itself, if your key says whose crawler it is. Uptime monitors, link previews and AI crawlers get no such pass. They come from servers, so with hosting networks ticked they are refused until you allowlist them.
+
+Your feeds and the REST API stay open whatever you choose for **Pages**, so don't use it to hide what only members should read.
+
+## Decide in your own code
+
+`vpndetection_verdict` runs on everybody an area has caught, before it acts. Return `null` and the person goes through. This one spares phones that are caught for nothing but a proxy on their network:
+
+```php
+add_filter('vpndetection_verdict', function ($verdict) {
+    $visitor = vpndetection_visitor();
+    if ($verdict === null || !($visitor['is_carrier'] ?? false)) {
+        return $verdict;
+    }
+    $beyondProxies = array_diff($verdict->signals, ['resproxy', 'mobproxy']);
+    return $beyondProxies === [] ? null : $verdict;
+});
+```
+
+And this one doesn't hold a customer who has completed an order before:
+
+```php
+add_filter('vpndetection_verdict', function ($verdict) {
+    if ($verdict === null || $verdict->area !== 'checkout' || !is_user_logged_in()) {
+        return $verdict;
+    }
+    $before = wc_get_orders(['customer_id' => get_current_user_id(), 'status' => 'completed', 'limit' => 1]);
+    return $before === [] ? $verdict : null;
+});
+```
+
+`vpndetection_visitor()` works anywhere in a theme or a plugin. You get the answer about the current visitor as an array, under [the API's names](https://docs.vpndetection.io/api?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin), or `null` if there is none. Calling it makes one lookup a request at most, and that one counts towards your quota.
+
+| Hook | What it's for |
+| --- | --- |
+| `vpndetection_condition` (filter) | an area's rule. Return a [condition](https://docs.vpndetection.io/get-started/web-apps?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin) of your own, such as `[['isVpn' => true, 'vpn' => ['provider' => ['nordvpn', 'expressvpn']]]]`, which takes a key that names the service |
+| `vpndetection_verdict` (filter) | letting one person through, as above |
+| `vpndetection_flagged` (action) | telling Slack, or a log of yours. You get an array with `area`, `action`, `signals`, `ip`, `answer` and `context` |
+| `vpndetection_client_ip` (filter) | the visitor's address, where no setting describes your edge |
+| `vpndetection_cache_ttl` (filter) | how many seconds an answer is kept, six hours at first |
+
+## What leaves your site, and what stays
+
+An area that is on sends the visitor's address, with your key, to `https://api.vpndetection.io`, once in six hours for each address. One that is off sends nothing. An address or a block on the allowlist never goes out. While an area blocks forged crawlers, a user agent that names a crawler goes along, up to four for one address, and a browser's never does. Opening the settings reads your plan and usage, and only **Check my address** sends yours. Here are our [terms](https://vpndetection.io/terms?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin) and [privacy policy](https://vpndetection.io/privacy?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin).
+
+On your side, answers wait in your object cache, or in transients if you have none. **Activity** keeps the address of everybody an area caught for 30 days, or as long as you say under **Advanced**. **Settings** > **Privacy** offers a paragraph on all this for your own policy, and deleting the plugin removes what it stored.
 
 ## Building from source
 
-The plugin vendors the [PHP SDK](https://github.com/vpndetection-io/sdk-php) and its dependencies under its own namespace, so another plugin's copy of Guzzle can never be the one it loads. Building needs Docker and nothing else:
-
-```bash
-./scripts/build.sh      # dist/vpndetection-<version>.zip
-./scripts/test.sh       # the unit suite
-./scripts/e2e.sh        # a real WordPress, every area driven over HTTP, and wordpress.org's Plugin Check
-```
+All you need is Docker. `./scripts/build.sh` writes the zip to `dist/`, `./scripts/test.sh` tests the parts, and `./scripts/e2e.sh` drives every area in a real WordPress. The [PHP library](https://github.com/vpndetection-io/sdk-php) and its Guzzle are packed under a namespace of their own, so another plugin's copy can't clash with them.
 
 ## Other Libraries
 
