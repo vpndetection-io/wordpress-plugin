@@ -110,10 +110,10 @@ final class Checkout
     private static function note(Verdict $verdict): string
     {
         $what = sprintf(
-            /* translators: 1: what the connection was, such as "VPNs (nordvpn)"; 2: an IP address. */
+            /* translators: 1: what the connection was, such as "VPNs (nordvpn)"; 2: an IP address, or "an unknown address". */
             __('VPNDetection: placed through %1$s, from %2$s.', 'vpndetection'),
             $verdict->describe(),
-            (string) $verdict->visit->ip,
+            $verdict->visit->ip ?? __('an unknown address', 'vpndetection'),
         );
         return $verdict->action === 'hold'
             ? $what . ' ' . __('Held for review: it stays On hold instead of going to Processing.', 'vpndetection')
