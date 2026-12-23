@@ -11,6 +11,7 @@ use VPNDetection\WordPress\Vendor\VPNDetection\Client;
 use VPNDetection\WordPress\Vendor\VPNDetection\ErrorKind;
 use VPNDetection\WordPress\Vendor\VPNDetection\Middleware\Condition;
 use VPNDetection\WordPress\Vendor\VPNDetection\Middleware\Core;
+use VPNDetection\WordPress\Vendor\VPNDetection\Middleware\Lookup;
 use VPNDetection\WordPress\Vendor\VPNDetection\Middleware\Options as MiddlewareOptions;
 use VPNDetection\WordPress\Vendor\VPNDetection\Options;
 use VPNDetection\WordPress\Vendor\VPNDetection\Result;
@@ -34,6 +35,7 @@ final class Detector
     private ?Client $client = null;
     private ?string $address = null;
     private bool $resolved = false;
+    private ?Throwable $addressFault = null;
     private ?string $agent = null;
     private bool $agentRead = false;
     /** A crawler claimed past its address's bound, whose verdict an earlier claim from there gives. */
@@ -96,24 +98,36 @@ final class Detector
         return $this->visit;
     }
 
-    /** The visitor's address, resolved without a lookup. */
+    /**
+     * The visitor's address, resolved without a lookup, or null where that can't be done. A fault on the way
+     * waits for the lookup, which fails the check for it.
+     */
     public function address(): ?string
     {
         if (!$this->resolved) {
-            $server = Request::server();
-            $ip = ClientAddress::fromSettings($this->settings)->resolve($server);
-            /**
-             * Filters the visitor's address, for a site whose edge names it in a way the settings
-             * cannot.
-             *
-             * @param string|null $ip
-             * @param array<string, string> $server
-             */
-            $ip = apply_filters('vpndetection_client_ip', $ip, $server);
-            $this->address = is_string($ip) ? Address::normalize($ip) : null;
             $this->resolved = true;
+            try {
+                $this->address = $this->resolve();
+            } catch (Throwable $thrown) {
+                $this->addressFault = $thrown;
+            }
         }
         return $this->address;
+    }
+
+    private function resolve(): ?string
+    {
+        $server = Request::server();
+        $ip = ClientAddress::fromSettings($this->settings)->resolve($server);
+        /**
+         * Filters the visitor's address, for a site whose edge names it in a way the settings
+         * cannot.
+         *
+         * @param string|null $ip
+         * @param array<string, string> $server
+         */
+        $ip = apply_filters('vpndetection_client_ip', $ip, $server);
+        return is_string($ip) ? Address::normalize($ip) : null;
     }
 
     /**
@@ -129,7 +143,12 @@ final class Detector
                 return null;
             }
             $ip = $this->address();
-            [$sent, $this->spoofedBefore] = $ip === null ? [true, false] : $this->claims()->plan($ip, $agent);
+            try {
+                [$sent, $this->spoofedBefore] = $ip === null ? [true, false] : $this->claims()->plan($ip, $agent);
+            } catch (Throwable) {
+                // As on an address's first visit. The lookup that follows meets the same fault, and logs it.
+                $sent = true;
+            }
             $this->agent = $sent ? $agent : null;
             $this->pastBound = !$sent;
         }
@@ -227,7 +246,7 @@ final class Detector
         } catch (InvalidArgumentException) {
             return null;
         }
-        $this->notePlanGaps($signals, $minHits, $result, $countries);
+        $this->keep(fn () => $this->notePlanGaps($signals, $minHits, $result, $countries));
         if (!Condition::matches($condition, $result)) {
             return null;
         }
@@ -260,15 +279,15 @@ final class Detector
     private function lookUp(): Visit
     {
         $ip = $this->address();
+        if ($this->addressFault !== null) {
+            throw $this->addressFault;
+        }
         if ($ip === null) {
             return new Visit(null);
         }
         $allowlist = Allowlist::parse($this->settings->get('allowlist'));
         if ($allowlist->coversAddress($ip)) {
             return new Visit($ip, allowed: true);
-        }
-        if (Bogon::isBogon($ip)) {
-            $this->diagnostics->privateAddress($ip);
         }
         // The core's own warnings name the SDK's settings; the plugin says it in its own terms above.
         // allowBots is what sends the agent: no condition is passed, so it lets no one through itself.
@@ -286,9 +305,38 @@ final class Detector
         );
         $lookup = $core->evaluate(null, $agent);
         if ($agent !== null && $lookup?->result !== null) {
-            $this->claims()->note($ip, $agent, $lookup->result->userAgent?->verdict);
+            $this->keep(fn () => $this->claims()->note($ip, $agent, $lookup->result->userAgent?->verdict));
         }
+        $this->keep(fn () => $this->noteOutcome($ip, $lookup));
         if ($lookup === null || $lookup->result === null) {
+            return new Visit($ip, error: $lookup?->error);
+        }
+        $asn = $lookup->result->asn?->asn ?? 0;
+        return new Visit($ip, $lookup->result, allowed: $allowlist->coversAsn($asn));
+    }
+
+    /**
+     * Keeps something a check found out, for the settings or the next check. A fault there is logged and goes no
+     * further, since the answer it came with stands.
+     *
+     * @param callable(): void $keep
+     */
+    private function keep(callable $keep): void
+    {
+        try {
+            $keep();
+        } catch (Throwable $thrown) {
+            $this->diagnostics->logFault('a check could not keep what it found', $thrown);
+        }
+    }
+
+    /** What a lookup leaves for the settings to show. */
+    private function noteOutcome(string $ip, ?Lookup $lookup): void
+    {
+        if (Bogon::isBogon($ip)) {
+            $this->diagnostics->privateAddress($ip);
+        }
+        if ($lookup?->result === null) {
             $error = $lookup?->error;
             // A capped answer comes as quota_exceeded holding the basics; a key past its quota is refused without.
             if ($error !== null && $error->kind === ErrorKind::QuotaExceeded && $error->result !== null) {
@@ -296,7 +344,7 @@ final class Detector
             } elseif ($error !== null) {
                 $this->diagnostics->lookupFailed($error);
             }
-            return new Visit($ip, error: $error);
+            return;
         }
         // A failure the settings are still showing is over once a lookup answers; one younger than
         // five minutes stays, so a flapping API costs a write every few minutes, not every request.
@@ -307,8 +355,6 @@ final class Detector
         if (isset($this->diagnostics->recent()['cap'])) {
             $this->diagnostics->clear('cap');
         }
-        $asn = $lookup->result->asn?->asn ?? 0;
-        return new Visit($ip, $lookup->result, allowed: $allowlist->coversAsn($asn));
     }
 
     /**

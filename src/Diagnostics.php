@@ -23,7 +23,7 @@ final class Diagnostics
     public const OPTION = 'vpndetection_diagnostics';
     private const REWRITE_AFTER = HOUR_IN_SECONDS;
     private const CAPPED_LOGGED = 'vpndetection_capped_logged';
-    private const THROWN_LOGGED = 'vpndetection_thrown_logged';
+    private const FAULT_LOGGED = 'vpndetection_fault_logged';
 
     /** A lookup that failed: the key, the allowance or the API. */
     public function lookupFailed(VPNDetectionException $error): void
@@ -34,30 +34,43 @@ final class Diagnostics
 
     /**
      * A lookup that threw anything but the SDK's own error, a fault of the plugin's or the SDK's, as the
-     * failed lookup it is to the visitor. PHP's error log hears of it at most once a minute, and gets no trace:
-     * its arguments can hold a visitor's password.
+     * failed lookup it is to the visitor.
      */
     public function lookupThrew(Throwable $thrown): VPNDetectionException
     {
         $error = new VPNDetectionException(ErrorKind::ServerError, $thrown->getMessage(), previous: $thrown);
         try {
             $this->lookupFailed($error);
-            if (get_transient(self::THROWN_LOGGED) !== false) {
-                return $error;
-            }
-            set_transient(self::THROWN_LOGGED, 1, MINUTE_IN_SECONDS);
         } catch (Throwable) {
-            // Where these are kept may be what broke the lookup, so the log hears of it every time instead.
+            // Where the note goes may be what broke the lookup. The log says which fault came first.
+        }
+        $this->logFault('a check failed inside the plugin', $thrown);
+        return $error;
+    }
+
+    /**
+     * A fault of the plugin's own, to PHP's error log at most once a minute. Its trace stays out: the arguments in
+     * one can hold a visitor's password.
+     */
+    public function logFault(string $what, Throwable $thrown): void
+    {
+        try {
+            if (get_transient(self::FAULT_LOGGED) !== false) {
+                return;
+            }
+            set_transient(self::FAULT_LOGGED, 1, MINUTE_IN_SECONDS);
+        } catch (Throwable) {
+            // With nowhere to keep the minute, the log hears of every fault.
         }
         // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- the loud signal a site whose checks fail gets.
         error_log(sprintf(
-            '[vpndetection] error: a check failed inside the plugin: %s: %s, at %s:%d',
+            '[vpndetection] error: %s: %s: %s, at %s:%d',
+            $what,
             $thrown::class,
             $thrown->getMessage(),
             $thrown->getFile(),
             $thrown->getLine(),
         ));
-        return $error;
     }
 
     /**
