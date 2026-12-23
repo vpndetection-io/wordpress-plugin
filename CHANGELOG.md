@@ -2,6 +2,14 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.6.10 - 2026-12-23
+
+### Fixes
+
+- Believe `CF-Connecting-IP` only from Cloudflare on a site behind its own proxy, where a visitor could send one to choose the address checked ([`f5202d4`](https://github.com/vpndetection-io/wordpress-plugin/commit/f5202d43dae87965ce76fc56831db1eb7b6adb69))
+  - If your site is behind Cloudflare and then a load balancer that adds its own public address, as Google Cloud's does, set Visitor address under Advanced to Behind Cloudflare. Until then every visitor looks like the load balancer.
+- Say on the settings page when a Cloudflare header was passed over, and what to set ([`bb1fdfa`](https://github.com/vpndetection-io/wordpress-plugin/commit/bb1fdfaf9c0adea9d807f138f9f59bddac63aaf7))
+
 ## 1.6.9 - 2026-12-23
 
 ### Fixes

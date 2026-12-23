@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.9
+Stable tag: 1.6.10
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -69,7 +69,7 @@ Not through the sign-in area while "Administrators can always sign in" is ticked
 
 = My whole site sits behind Cloudflare or a load balancer. Does that matter? =
 
-Cloudflare and a proxy on your server's private network are recognized automatically. For anything else, set Visitor address under Advanced to the proxy in front of you, or every visitor looks like the proxy. The "Your connection" box on the settings page shows which address the plugin sees.
+Cloudflare and a proxy on your server's private network are recognized automatically. Behind Cloudflare and a load balancer that adds its own public address, choose Behind Cloudflare. For anything else, set Visitor address under Advanced to the proxy in front of you, or every visitor looks like the proxy. The "Your connection" box on the settings page shows which address the plugin sees.
 
 = Can it block countries too? =
 
@@ -94,6 +94,10 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.6.10 =
+* Closes a way past the plugin on a site behind its own proxy, such as nginx or a hosting panel's: a visitor could send Cloudflare's header and choose the address that was checked.
+* If your site is behind Cloudflare and then a load balancer that adds its own public address, as Google Cloud's does, set Visitor address under Advanced to Behind Cloudflare.
 
 = 1.6.9 =
 * Checks visitors again on a site whose proxy sits on a link-local IPv6 address. The plugin couldn't read that address, so it checked no one.
