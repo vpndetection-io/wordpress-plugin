@@ -3,8 +3,8 @@
 # Runs the built plugin in a real WordPress, against a stand-in for the VPNDetection API, and drives
 # every area through HTTP the way a visitor would: sign-in, sign-up, password resets, comments, pages
 # and their browser check, contact forms and a WooCommerce checkout, the allowlist, each way of
-# reading the visitor's address, failing open and closed, and the answer cache. Then the plugin
-# directory's own Plugin Check over it, and an uninstall.
+# reading the visitor's address, failing open and closed, a fault inside a lookup, and the answer cache.
+# Then the plugin directory's own Plugin Check over it, and an uninstall.
 #
 #   ./scripts/e2e.sh [--php 8.2] [--wp 7.2.0] [--woocommerce <version>] [--cf7 <version>]
 #                    [--fluentform <version>] [--keep]
@@ -380,6 +380,23 @@ check_not "a spent day without a key lets visitors through" "$(visit "$SPENT" ht
 check "  ... and tells the site owner to connect a free account" "$(visit "$CLEAN" -b /tmp/vpnd-admin 'http://wp/wp-admin/options-general.php?page=vpndetection')" "without an API key are refused for now, so visitors are let through unchecked\\. Connect a free VPNDetection account"
 wp option update vpndetection_api_key max-key > /dev/null
 
+echo "==> a lookup that throws"
+# Any fault inside a lookup, here one in a filter it runs, is a failed check like the others.
+docker exec "${run}-cli" sh -c "printf '%s\\n' '<?php' \
+    \"add_filter('vpndetection_cache_ttl', static fn () => throw new Error('broken on purpose'));\" \
+    > /var/www/html/wp-content/mu-plugins/e2e-throw.php"
+settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"fail_closed\":false}"
+out="$(visit 81.2.69.170 http://wp/wp-login.php -d 'log=admin&pwd=secret-word&wp-submit=Log+In')"
+check "lets the visitor through to WordPress's own answer" "$out" "incorrect"
+settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"fail_closed\":true}"
+out="$(visit 81.2.69.171 http://wp/wp-login.php -d 'log=admin&pwd=secret-word&wp-submit=Log+In')"
+check "failing closed refuses them" "$out" "check your connection just now"
+check "  ... and the settings keep why" "$(wp option get vpndetection_diagnostics --format=json)" '"kind":"server_error","message":"broken on purpose"'
+log="$(docker logs "${run}-wp" 2>&1)"
+check "  ... as PHP's error log does, once a minute" "$(grep -c '\[vpndetection\] error: a check failed inside the plugin: Error: broken on purpose' <<< "$log")" '^1$'
+check_not "  ... with no trace, which would hold the visitor's password" "$log" "secret-word"
+docker exec "${run}-cli" rm /var/www/html/wp-content/mu-plugins/e2e-throw.php
+
 echo "==> the answer cache"
 settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block),\"min_hits\":3}"
 check_not "a residential proxy seen fewer times than asked passes" "$(visit "$RESPROXY" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
@@ -485,6 +502,10 @@ if command -v node > /dev/null && node -e "require(process.env.PLAYWRIGHT_MODULE
 else
     echo "  skipped: no node with playwright here"
 fi
+
+echo "==> PHP's error log"
+# A page that died holds no refusal either, so a visitor let through above could be one: this tells them apart.
+check "no visit above ended in a fatal error" "$(docker logs "${run}-wp" 2>&1 | grep -o 'PHP Fatal error.\{0,300\}' | sort -u)" "^$"
 
 echo "==> Plugin Check"
 wp plugin install plugin-check --activate > /dev/null

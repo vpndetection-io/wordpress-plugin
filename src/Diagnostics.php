@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace VPNDetection\WordPress;
 
+use Throwable;
 use VPNDetection\WordPress\Vendor\VPNDetection\ErrorKind;
 use VPNDetection\WordPress\Vendor\VPNDetection\VPNDetectionException;
 
@@ -22,12 +23,36 @@ final class Diagnostics
     public const OPTION = 'vpndetection_diagnostics';
     private const REWRITE_AFTER = HOUR_IN_SECONDS;
     private const CAPPED_LOGGED = 'vpndetection_capped_logged';
+    private const THROWN_LOGGED = 'vpndetection_thrown_logged';
 
     /** A lookup that failed: the key, the allowance or the API. */
     public function lookupFailed(VPNDetectionException $error): void
     {
         // Compared by kind alone: a timeout's message names its milliseconds, which differ every time.
         $this->note('lookup', ['kind' => $error->kind->value, 'message' => $error->getMessage()], ['kind']);
+    }
+
+    /**
+     * A lookup that threw anything but the SDK's own error, a fault of the plugin's or the SDK's, as the
+     * failed lookup it is to the visitor. PHP's error log hears of it at most once a minute, and gets no trace:
+     * its arguments can hold a visitor's password.
+     */
+    public function lookupThrew(Throwable $thrown): VPNDetectionException
+    {
+        $error = new VPNDetectionException(ErrorKind::ServerError, $thrown->getMessage(), previous: $thrown);
+        $this->lookupFailed($error);
+        if (get_transient(self::THROWN_LOGGED) === false) {
+            set_transient(self::THROWN_LOGGED, 1, MINUTE_IN_SECONDS);
+            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- the loud signal a site whose checks fail gets.
+            error_log(sprintf(
+                '[vpndetection] error: a check failed inside the plugin: %s: %s, at %s:%d',
+                $thrown::class,
+                $thrown->getMessage(),
+                $thrown->getFile(),
+                $thrown->getLine(),
+            ));
+        }
+        return $error;
     }
 
     /**
