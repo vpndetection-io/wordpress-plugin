@@ -45,7 +45,7 @@ The allowlist takes addresses, CIDR blocks and whole networks by their AS number
 
 ## The visitor's address
 
-Behind Cloudflare, the plugin believes `CF-Connecting-IP` from Cloudflare's own addresses. Behind a proxy on your server's private network, such as a load balancer or a local nginx, it reads `X-Forwarded-For` from the right, taking the first address that isn't one of your own hops. Anything else in front of the site, with public addresses of its own, has to be named under Advanced > Visitor address, with the header it writes. Until it is, every visitor looks like that proxy.
+Behind a proxy on your server's private network, such as a load balancer or a local nginx, the plugin reads `X-Forwarded-For` from the right, taking the first address that isn't one of your own hops. Where that address, or whoever connects directly, is Cloudflare, it reads the visitor from `CF-Connecting-IP`. Anything else in front of the site, with public addresses of its own, has to be named under Advanced > Visitor address, with the header it writes. Until it is, every visitor looks like that proxy.
 
 The settings page shows the address the plugin sees for you, and says so when your own request carried a forwarding header it didn't believe.
 
