@@ -22,7 +22,6 @@ final class Diagnostics
 {
     public const OPTION = 'vpndetection_diagnostics';
     private const REWRITE_AFTER = HOUR_IN_SECONDS;
-    private const CAPPED_LOGGED = 'vpndetection_capped_logged';
     private const FAULT_LOGGED = 'vpndetection_fault_logged';
 
     /** A lookup that failed: the key, the allowance or the API. */
@@ -94,16 +93,12 @@ final class Diagnostics
     }
 
     /**
-     * The SDK's error-level message for a capped lookup, to PHP's error log at most once a minute: each
-     * request builds its own SDK core, whose own bound holds for that request alone.
+     * What the SDK says at error level, a used-up quota or a refused key, to PHP's error log. The SDK says each at
+     * most once a minute, across requests.
      */
-    public function logCapped(string $message): void
+    public function logError(string $message): void
     {
-        if (get_transient(self::CAPPED_LOGGED) !== false) {
-            return;
-        }
-        set_transient(self::CAPPED_LOGGED, 1, MINUTE_IN_SECONDS);
-        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- the loud signal a capped site gets.
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- the loud signal a site whose checks fail gets.
         error_log('[vpndetection] error: ' . $message);
     }
 

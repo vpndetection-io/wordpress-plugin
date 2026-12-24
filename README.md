@@ -70,7 +70,7 @@ The allowlist takes addresses, blocks such as `198.51.100.0/24` and networks by 
 
 ## When no answer comes
 
-People get in unchecked when a lookup takes more than 2.5 seconds, when your key is refused, when your [quota](https://docs.vpndetection.io/api/rate-limits?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin#past-your-quota) is used, and when something inside the plugin breaks. The key and the quota are yours to fix, so the Dashboard says so until lookups work again. PHP's error log hears about the quota and about anything that broke.
+People get in unchecked when a lookup takes more than 2.5 seconds, when your key is refused, when your [quota](https://docs.vpndetection.io/api/rate-limits?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin#past-your-quota) is used, and when something inside the plugin breaks. The key and the quota are yours to fix, so the Dashboard says so until lookups work again. PHP's error log hears about both, and about anything that broke, once a minute at most.
 
 If letting a stranger in costs you more than losing a customer, set **When a check fails** under **Advanced** to **Refuse the visitor**. Each area then treats them like anybody else it catches, so a checkout on hold holds the order. Somebody who is refused reads that their connection couldn't be checked and to try again in a minute.
 

@@ -153,6 +153,12 @@ final class Page
             $message = $this->capMessage($this->account(), (bool) $this->plugin->settings->get('fail_closed'));
             printf('<div class="notice notice-error"><p>%s</p></div>', esc_html($message));
         }
+        // The settings page says this beside the administrator's address.
+        $server = Request::server();
+        $ip = $where && !$here ? ClientAddress::fromSettings($this->plugin->settings)->resolve($server) : null;
+        if ($ip !== null && $this->refusedCloudflare($ip, $server)) {
+            printf('<div class="notice notice-warning"><p>VPNDetection: %s</p></div>', esc_html($this->cloudflareWarning($ip)));
+        }
         if ($screen !== null && $screen->id === 'plugins' && get_option(self::SET_UP) !== '1') {
             printf(
                 '<div class="notice notice-info"><p>%s <a href="%s">%s</a></p></div>',
@@ -176,7 +182,7 @@ final class Page
             : __('visitors are let through unchecked', 'vpndetection');
         if (!$account instanceof Entitlement) {
             /* translators: %s: what happens to visitors meanwhile, such as "visitors are let through unchecked". */
-            return sprintf(__('VPNDetection: your organization\'s checks with every signal are used, so %s until they reset.', 'vpndetection'), $visitors);
+            return sprintf(__('VPNDetection: your organization\'s quota is used, so %s until it resets.', 'vpndetection'), $visitors);
         }
         if ($account->plan->key === AccountLine::FREE_PLAN) {
             /* translators: %s: what happens to visitors meanwhile, such as "visitors are let through unchecked". */
@@ -397,11 +403,7 @@ final class Page
                 implode(', ', array_keys($forwarded)),
             )));
         } elseif ($this->refusedCloudflare($ip, $server)) {
-            printf('<p class="vpnd-warn">%s</p>', esc_html(sprintf(
-                /* translators: %s: an IP address. */
-                __('Your request carried CF-Connecting-IP, which the plugin does not believe, since it came through %s and that is not one of Cloudflare\'s addresses. If this site is behind Cloudflare, set Visitor address under Advanced to Behind Cloudflare.', 'vpndetection'),
-                $ip,
-            )));
+            printf('<p class="vpnd-warn">%s</p>', esc_html($this->cloudflareWarning($ip)));
         }
         echo '</div>';
     }
@@ -414,8 +416,17 @@ final class Page
      */
     private function refusedCloudflare(string $ip, array $server): bool
     {
-        $named = \VPNDetection\WordPress\Address::normalize($server['HTTP_CF_CONNECTING_IP'] ?? '');
+        $named = ClientAddress::cloudflareVisitor($server);
         return $this->plugin->settings->get('proxy') === ClientAddress::AUTO && $named !== null && $named !== $ip;
+    }
+
+    private function cloudflareWarning(string $ip): string
+    {
+        return sprintf(
+            /* translators: %s: an IP address. */
+            __('Your request carried CF-Connecting-IP, which the plugin does not believe, since it came through %s and that is not one of Cloudflare\'s addresses. If this site is behind Cloudflare and its server takes traffic from Cloudflare alone, set Visitor address under Advanced to Behind Cloudflare. Until then every visitor may look like that address.', 'vpndetection'),
+            $ip,
+        );
     }
 
     /** Whether the administrator clicked to check their address, which only then goes to VPNDetection. */

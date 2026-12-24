@@ -362,6 +362,11 @@ check "a CF-Connecting-IP the site's own proxy passed on is not believed" "$out"
 check "  ... and the settings say so to an administrator whose own request carries one" \
     "$(visit "$CLEAN" -b /tmp/vpnd-admin -H "CF-Connecting-IP: ${VPN}" 'http://wp/wp-admin/options-general.php?page=vpndetection')" \
     "which the plugin does not believe, since it came through ${CLEAN}"
+check "  ... on the Dashboard too, which an administrator sees without looking for it" \
+    "$(visit "$CLEAN" -b /tmp/vpnd-admin -H "CF-Connecting-IP: ${VPN}" 'http://wp/wp-admin/index.php')" \
+    "VPNDetection: Your request carried CF-Connecting-IP"
+check_not "  ... and not where the request has none" "$(visit "$CLEAN" -b /tmp/vpnd-admin 'http://wp/wp-admin/index.php')" \
+    "Your request carried CF-Connecting-IP"
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"proxy\":\"direct\"}"
 check_not "Direct ignores X-Forwarded-For" "$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"proxy\":\"cloudflare\"}"

@@ -299,7 +299,7 @@ final class Detector
                 onMissingField: 'ignore',
                 onWarn: static function (): void {
                 },
-                onError: $this->diagnostics->logCapped(...),
+                onError: $this->diagnostics->logError(...),
             ),
             static fn (): string => $ip,
         );

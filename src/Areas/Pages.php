@@ -25,8 +25,8 @@ defined('ABSPATH') || exit;
  * cached either way.
  *
  * Search engines crawl from cloud addresses, which a hosting rule would refuse, so their published
- * crawler addresses are never refused here, nor any search engine's crawler a paid answer or a free
- * key's full one says its operator vouches for.
+ * crawler addresses are never refused here, nor any search engine's crawler a paid answer says its
+ * operator vouches for.
  */
 final class Pages
 {
