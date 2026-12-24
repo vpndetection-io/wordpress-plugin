@@ -31,11 +31,11 @@ You don't have to set anything for Cloudflare, or for a load balancer or nginx o
 
 | In front of your site | Choose |
 | --- | --- |
-| Cloudflare, then a load balancer with a public address of its own (Google Cloud's is one) | **Behind Cloudflare**. Your server then has to take traffic from Cloudflare alone, because your proxies pass on that header whoever wrote it |
+| Cloudflare, then a load balancer with a public address of its own (Google Cloud's is one) | **Behind Cloudflare**, if a proxy of yours sits between that load balancer and WordPress. Your server then has to take traffic from Cloudflare alone, because your proxies pass on that header whoever wrote it. If the load balancer connects to WordPress itself, choose **Behind another proxy, CDN or load balancer**, with its addresses and `CF-Connecting-IP` as the header |
 | An nginx or another proxy of your own that sets only `X-Real-IP` | **Behind another proxy, CDN or load balancer**, with that header. It passes on the `X-Forwarded-For` a visitor wrote, and until you choose, the plugin reads that one first and checks whatever address is in it |
 | Another CDN or proxy | **Behind another proxy, CDN or load balancer**, with its addresses and the header it writes |
 
-A forwarding header from anywhere else is ignored, and the settings say so when your own request carried one.
+A forwarding header from anywhere else is ignored, and the settings say so when your own request carried one. For Cloudflare's, the Dashboard says it too.
 
 ## Spend the first week on Log only
 

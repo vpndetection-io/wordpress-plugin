@@ -155,9 +155,9 @@ final class Page
         }
         // The settings page says this beside the administrator's address.
         $server = Request::server();
-        $ip = $where && !$here ? ClientAddress::fromSettings($this->plugin->settings)->resolve($server) : null;
+        $ip = $where && !$here ? $this->plugin->detector->address() : null;
         if ($ip !== null && $this->refusedCloudflare($ip, $server)) {
-            printf('<div class="notice notice-warning"><p>VPNDetection: %s</p></div>', esc_html($this->cloudflareWarning($ip)));
+            printf('<div class="notice notice-warning"><p>VPNDetection: %s</p></div>', esc_html($this->cloudflareWarning($ip, $server)));
         }
         if ($screen !== null && $screen->id === 'plugins' && get_option(self::SET_UP) !== '1') {
             printf(
@@ -403,7 +403,7 @@ final class Page
                 implode(', ', array_keys($forwarded)),
             )));
         } elseif ($this->refusedCloudflare($ip, $server)) {
-            printf('<p class="vpnd-warn">%s</p>', esc_html($this->cloudflareWarning($ip)));
+            printf('<p class="vpnd-warn">%s</p>', esc_html($this->cloudflareWarning($ip, $server)));
         }
         echo '</div>';
     }
@@ -420,8 +420,18 @@ final class Page
         return $this->plugin->settings->get('proxy') === ClientAddress::AUTO && $named !== null && $named !== $ip;
     }
 
-    private function cloudflareWarning(string $ip): string
+    /** @param array<string, string> $server */
+    private function cloudflareWarning(string $ip, array $server): string
     {
+        // Behind Cloudflare believes the header from Cloudflare or the site's own network, so a load balancer that connects
+        // from its public address is named as a proxy instead.
+        if ($ip === \VPNDetection\WordPress\Address::normalize($server['REMOTE_ADDR'] ?? '')) {
+            return sprintf(
+                /* translators: %s: an IP address. */
+                __('Your request carried CF-Connecting-IP, which the plugin does not believe, since it came from %s and that is not one of Cloudflare\'s addresses. If that is a load balancer of yours behind Cloudflare, set Visitor address under Advanced to Behind another proxy, CDN or load balancer, with its addresses and CF-Connecting-IP as the header. Until then every visitor may look like that address.', 'vpndetection'),
+                $ip,
+            );
+        }
         return sprintf(
             /* translators: %s: an IP address. */
             __('Your request carried CF-Connecting-IP, which the plugin does not believe, since it came through %s and that is not one of Cloudflare\'s addresses. If this site is behind Cloudflare and its server takes traffic from Cloudflare alone, set Visitor address under Advanced to Behind Cloudflare. Until then every visitor may look like that address.', 'vpndetection'),
