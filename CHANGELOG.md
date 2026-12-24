@@ -2,6 +2,16 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.6.12 - 2026-12-24
+
+### Fixes
+
+- Check IPv6 visitors on a site whose Cloudflare zone has Pseudo IPv4 set to overwrite headers: none of them were ([`b83f350`](https://github.com/vpndetection-io/wordpress-plugin/commit/b83f3504fa8eea460973e87627f18c8e9cf2cb0f))
+- Say on the Dashboard and the Plugins screen when your own request carried Cloudflare's header and the plugin doesn't believe it, and which setting fits your load balancer ([`b83f350`](https://github.com/vpndetection-io/wordpress-plugin/commit/b83f3504fa8eea460973e87627f18c8e9cf2cb0f)), ([`d28fd46`](https://github.com/vpndetection-io/wordpress-plugin/commit/d28fd4647292789582dbc8fb173df134a8232113))
+- Say in PHP's error log when VPNDetection refuses the API key, once a minute at most ([`b83f350`](https://github.com/vpndetection-io/wordpress-plugin/commit/b83f3504fa8eea460973e87627f18c8e9cf2cb0f))
+- Keep answers for a second where a `vpndetection_cache_ttl` filter returns 0, which stopped every check ([`d28fd46`](https://github.com/vpndetection-io/wordpress-plugin/commit/d28fd4647292789582dbc8fb173df134a8232113))
+- Bundle `vpndetection/vpndetection` 5.3.0 ([`b83f350`](https://github.com/vpndetection-io/wordpress-plugin/commit/b83f3504fa8eea460973e87627f18c8e9cf2cb0f))
+
 ## 1.6.11 - 2026-12-23
 
 ### Fixes

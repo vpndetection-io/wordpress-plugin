@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.11
+Stable tag: 1.6.12
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -69,7 +69,7 @@ Not through the sign-in area while "Administrators can always sign in" is ticked
 
 = My whole site sits behind Cloudflare or a load balancer. Does that matter? =
 
-Cloudflare and a proxy on your server's private network are recognized automatically. Behind Cloudflare and a load balancer that adds its own public address, choose Behind Cloudflare. For anything else, set Visitor address under Advanced to the proxy in front of you, or every visitor looks like the proxy. The "Your connection" box on the settings page shows which address the plugin sees.
+Cloudflare and a proxy on your server's private network are recognized automatically. Behind Cloudflare and a load balancer that adds its own public address, choose Behind Cloudflare if a proxy of yours comes after it. If the load balancer connects to WordPress itself, name its addresses, with CF-Connecting-IP as the header. For anything else, set Visitor address under Advanced to the proxy in front of you, or every visitor looks like the proxy. The "Your connection" box on the settings page shows which address the plugin sees.
 
 = Can it block countries too? =
 
@@ -94,6 +94,13 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.6.12 =
+* Checks IPv6 visitors on a site whose Cloudflare zone has Pseudo IPv4 set to overwrite headers. None of them were checked.
+* The Dashboard and the Plugins screen say when your own request carried Cloudflare's header and the plugin doesn't believe it, and which setting fits your load balancer.
+* PHP's error log says when VPNDetection refuses the API key, once a minute at most.
+* A `vpndetection_cache_ttl` filter that returns 0 keeps answers for a second. It stopped every check.
+* The bundled VPNDetection PHP library is now 5.3.0.
 
 = 1.6.11 =
 * Fixes a critical error on sites whose paid plan answers which addresses run a web server, as an office's, a home router's or a VPN's can. A visitor from one got WordPress's error page in every area that was on, even on Log only.
