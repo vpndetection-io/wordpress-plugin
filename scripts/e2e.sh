@@ -341,6 +341,7 @@ for i in a b c d e; do
 done
 check "  ... where a fifth honest bot from one address is served" "$codes" "^200$"
 check "  ... and a forged Googlebot after it refused" "$(visit 81.2.69.162 http://wp/ -A "$GOOGLEBOT_AGENT")" "^HTTP/1.1 403"
+check "  ... or hides behind another name" "$(visit 81.2.69.163 http://wp/ -A "x-bot ${padded}")" "^HTTP/1.1 403"
 check "  ... but not Googlebot itself" "$(visit "$GOOGLEBOT" http://wp/ -A "$padded")" "^HTTP/1.1 200"
 check_not "  ... nor is the plan said to lack the check" "$(wp option get vpndetection_diagnostics --format=json)" '"spoofed"'
 settings "{\"signals\":[\"vpn\",\"hosting\"],\"areas\":$(areas pages block),\"pages_scope\":\"site\"}"
@@ -396,6 +397,11 @@ settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"proxy\":\"cust
 check "  ... and with that header chosen, one a visitor wrote is not read" "$(docker exec "${run}-cli" \
     curl -sS -i -H "X-Forwarded-For: ${CLEAN}" -H "X-Real-IP: ${VPN}" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
 check_not "  ... nor is anybody told of it" "$(real_ip http://wp/wp-admin/index.php)" "Your own proxy names visitors"
+settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block)}"
+inject own-address "add_filter('vpndetection_client_ip', static fn (\$ip, array \$server) => \$server['HTTP_X_REAL_IP'] ?? \$ip, 10, 2);"
+check_not "  ... nor where the site's own filter reads the address" "$(real_ip http://wp/wp-admin/index.php)" \
+    "Your own proxy names visitors"
+docker exec "${run}-cli" rm /var/www/html/wp-content/mu-plugins/e2e-own-address.php
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"proxy\":\"direct\"}"
 check_not "Direct ignores X-Forwarded-For" "$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"proxy\":\"cloudflare\"}"

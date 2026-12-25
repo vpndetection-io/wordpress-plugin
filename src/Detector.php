@@ -36,8 +36,6 @@ final class Detector
     private ?Client $client = null;
     private ?string $address = null;
     private bool $resolved = false;
-    /** Whether the site's own filter named another address than the settings do. */
-    private bool $filtered = false;
     private ?Throwable $addressFault = null;
     private ?string $agent = null;
     private bool $agentRead = false;
@@ -132,17 +130,14 @@ final class Detector
          * @param string|null $ip
          * @param array<string, string> $server
          */
-        $named = apply_filters('vpndetection_client_ip', $ip, $server);
-        $named = is_string($named) ? Address::normalize($named) : null;
-        $this->filtered = $named !== $ip;
-        return $named;
+        $ip = apply_filters('vpndetection_client_ip', $ip, $server);
+        return is_string($ip) ? Address::normalize($ip) : null;
     }
 
-    /** Whether the visitor's address is the site's own filter's word, which no setting changes. */
+    /** Whether the site's own filter has the last word on the visitor's address, which no setting changes. */
     public function addressFiltered(): bool
     {
-        $this->address();
-        return $this->filtered;
+        return has_filter('vpndetection_client_ip') !== false;
     }
 
     /**
@@ -159,7 +154,11 @@ final class Detector
             }
             $ip = $this->address();
             try {
-                [$sent, $this->spoofedBefore] = $ip === null ? [true, false] : $this->claims()->plan($ip, $agent);
+                [$sent, $this->spoofedBefore] = match (true) {
+                    Claims::hidden($agent) => [false, false],
+                    $ip === null => [true, false],
+                    default => $this->claims()->plan($ip, $agent),
+                };
             } catch (Throwable) {
                 // As on an address's first visit. The lookup that follows meets the same fault, and logs it.
                 $sent = true;
@@ -204,7 +203,7 @@ final class Detector
         // claimed past its address's bound takes the verdict of the address's earlier claims, or of the address.
         $unsent = false;
         if ($this->agent() === null) {
-            $unsent = $this->pastBound && in_array('spoofed', $signals, true);
+            $unsent = $this->pastBound && ($this->spoofedBefore || $this->doubted) && in_array('spoofed', $signals, true);
             $signals = array_values(array_diff($signals, ['spoofed']));
         }
         if ($action === 'off' || ($signals === [] && !$unsent)) {

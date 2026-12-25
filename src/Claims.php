@@ -25,6 +25,9 @@ final class Claims
     /** The crawlers whose owners publish every address they come from, as Pages::isSearchCrawler reads them. */
     private const PUBLISHED = '/googlebot|bingbot|applebot|duckduckbot/i';
 
+    /** A link to a page about a crawler is no claim to be it: Microsoft's own AdIdxBot links to bingbot.htm. */
+    private const LINK = '~https?://[^\s;)]+~i';
+
     public function __construct(private readonly Store $store, private readonly int $ttl)
     {
     }
@@ -51,11 +54,24 @@ final class Claims
 
     /**
      * Whether an address that nothing vouches for is reason enough to call this agent forged, where no lookup carried
-     * it: it names its crawler past what the core reads, or names one that would come from a published address.
+     * it: it hides its crawler's name, or names one that would come from a published address.
      */
     public static function doubted(string $agent): bool
     {
-        return preg_match(self::PUBLISHED, $agent) === 1 || !self::namesCrawler(substr($agent, 0, self::AGENT_BYTES));
+        return self::namesPublished($agent) || self::hidden($agent);
+    }
+
+    /** Whether a crawler is named only past what the core reads, so that the API would judge something else. */
+    public static function hidden(string $agent): bool
+    {
+        $head = substr($agent, 0, self::AGENT_BYTES);
+        return (self::namesCrawler($agent) && !self::namesCrawler($head))
+            || (self::namesPublished($agent) && !self::namesPublished($head));
+    }
+
+    private static function namesPublished(string $agent): bool
+    {
+        return preg_match(self::PUBLISHED, (string) preg_replace(self::LINK, '', $agent)) === 1;
     }
 
     /**
