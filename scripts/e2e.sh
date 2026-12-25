@@ -350,6 +350,13 @@ check "  ... nor do angle brackets" "$(visit 81.2.69.165 http://wp/ -A 'Mozilla/
 inject rule "add_filter('vpndetection_condition', static fn () => [['isVpn' => true]]);"
 check "  ... where a site's own rule without forged crawlers has the last word" "$(visit 81.2.69.166 http://wp/ -A "$padded")" "^HTTP/1.1 200"
 eject rule
+inject rule-list "add_filter('vpndetection_condition', static fn () => [['userAgent' => ['verdict' => ['spoofed']]]]);"
+check "  ... and one that asks for them its own way does too" "$(visit 81.2.69.167 http://wp/ -A "$padded")" "^HTTP/1.1 403"
+eject rule-list
+settings "{\"signals\":[\"spoofed\"],\"areas\":$(areas login block)}"
+check "  ... a name past the cut taking no verdict away from the one before it" \
+    "$(visit "$YANDEXBOT" http://wp/wp-login.php -d 'log=x&pwd=y' -A "Googlebot/2.1 $(printf 'x%.0s' {1..1100}) bot")" "posing as a crawler"
+settings "{\"signals\":[\"spoofed\"],\"areas\":$(areas pages block),\"pages_scope\":\"site\"}"
 check_not "  ... nor is the plan said to lack the check" "$(wp option get vpndetection_diagnostics --format=json)" '"spoofed"'
 settings "{\"signals\":[\"vpn\",\"hosting\"],\"areas\":$(areas pages block),\"pages_scope\":\"site\"}"
 out="$(visit "$VPN" http://wp/wp-json/vpndetection/v1/check -H 'Content-Type: application/json' -d '{"path":"/"}')"
@@ -408,7 +415,11 @@ settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block)}"
 inject own-address "add_filter('vpndetection_client_ip', static fn (\$ip, array \$server) => \$server['HTTP_X_REAL_IP'] ?? \$ip, 10, 2);"
 check_not "  ... nor where the site's own filter reads the address" "$(real_ip http://wp/wp-admin/index.php)" \
     "Your own proxy names visitors"
-docker exec "${run}-cli" rm /var/www/html/wp-content/mu-plugins/e2e-own-address.php
+eject own-address
+inject own-agent "add_filter('vpndetection_client_ip', static fn (\$ip, array \$server) => str_contains(\$server['HTTP_USER_AGENT'], 'ByAgent') ? '${VPN}' : \$ip, 10, 2);"
+check "  ... which is given the visitor's user agent as well" \
+    "$(visit "$CLEAN" http://wp/wp-login.php -d 'log=x&pwd=y' -A 'ByAgent/1.0')" "$MESSAGE"
+eject own-agent
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"proxy\":\"direct\"}"
 check_not "Direct ignores X-Forwarded-For" "$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"proxy\":\"cloudflare\"}"

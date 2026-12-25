@@ -16,6 +16,7 @@ use VPNDetection\WordPress\Vendor\VPNDetection\Middleware\Lookup;
 use VPNDetection\WordPress\Vendor\VPNDetection\Middleware\Options as MiddlewareOptions;
 use VPNDetection\WordPress\Vendor\VPNDetection\Options;
 use VPNDetection\WordPress\Vendor\VPNDetection\Result;
+use VPNDetection\WordPress\Vendor\VPNDetection\UserAgentVerdict;
 
 defined('ABSPATH') || exit;
 
@@ -43,6 +44,8 @@ final class Detector
     private bool $pastBound = false;
     private bool $spoofedBefore = false;
     private bool $doubted = false;
+    /** Whether the agent names a crawler past the part of it that a lookup carries. */
+    private bool $hidden = false;
     /** Whether the SDK's core kept the crawler's agent off a lookup that was to carry it. */
     private bool $withheld = false;
     /** @var array<string, Verdict|null> */
@@ -155,7 +158,7 @@ final class Detector
             $ip = $this->address();
             try {
                 [$sent, $this->spoofedBefore] = match (true) {
-                    Claims::hidden($agent) => [false, false],
+                    !Claims::sendable($agent) => [false, false],
                     $ip === null => [true, false],
                     default => $this->claims()->plan($ip, $agent),
                 };
@@ -163,6 +166,7 @@ final class Detector
                 // As on an address's first visit. The lookup that follows meets the same fault, and logs it.
                 $sent = true;
             }
+            $this->hidden = Claims::hidden($agent);
             $this->doubted = Claims::doubted($agent);
             $this->agent = $sent ? $agent : null;
             $this->pastBound = !$sent;
@@ -229,10 +233,21 @@ final class Detector
             $signals = array_values(array_diff($signals, ['spoofed']));
             $unsent = true;
         }
+        // The API judged only the start of a long agent, so its verdict says nothing of a crawler named past that.
+        if (!$unsent && $this->hidden && in_array('spoofed', $signals, true)
+            && $result->userAgent?->verdict !== 'spoofed') {
+            $signals = array_values(array_diff($signals, ['spoofed']));
+            $unsent = true;
+        }
         // An address its bot's operator vouches for never inherits a verdict.
-        $forged = $unsent && $result->bot?->verified !== true
-            && ($this->spoofedBefore || ($this->doubted && self::doubtful($visit->ip, $result)));
-        $matched = $this->matched($area, $signals, $result, $forged);
+        $answer = $result;
+        if ($unsent && $result->bot?->verified !== true
+            && ($this->spoofedBefore || ($this->doubted && self::doubtful($visit->ip, $result)))) {
+            // Judged as if the API had said so, by whatever rule the site has.
+            $answer = new Result(...['userAgent' => new UserAgentVerdict(verdict: 'spoofed')] + get_object_vars($result));
+            $signals[] = 'spoofed';
+        }
+        $matched = $signals === [] ? null : $this->matched($area, $signals, $answer);
         if ($matched === null) {
             return null;
         }
@@ -243,18 +258,13 @@ final class Detector
      * The signals this answer matches, empty where only a filtered rule matched, null where nothing did.
      *
      * @param list<string> $signals
-     * @param bool $forged Whether the visitor's crawler is a forged one that no lookup carried, so the answer has no verdict.
      * @return list<string>|null
      */
-    private function matched(string $area, array $signals, Result $result, bool $forged): ?array
+    private function matched(string $area, array $signals, Result $result): ?array
     {
-        $named = $forged ? [...$signals, 'spoofed'] : $signals;
-        if ($named === []) {
-            return null;
-        }
         $minHits = (int) $this->settings->get('min_hits');
         $countries = $this->settings->countries();
-        $condition = Signals::condition($named, $minHits, $result, $countries);
+        $condition = Signals::condition($signals, $minHits, $result, $countries);
         /**
          * Filters the rule an area blocks on, in the PHP SDK's condition format.
          *
@@ -262,7 +272,7 @@ final class Detector
          * @param string $area
          * @param list<string> $signals
          */
-        $condition = apply_filters('vpndetection_condition', $condition, $area, $named);
+        $condition = apply_filters('vpndetection_condition', $condition, $area, $signals);
         if (!is_array($condition) || $condition === []) {
             return null;
         }
@@ -271,13 +281,8 @@ final class Detector
         } catch (InvalidArgumentException) {
             return null;
         }
-        if ($signals !== []) {
-            $this->keep(fn () => $this->notePlanGaps($signals, $minHits, $result, $countries));
-        }
-        // Only where the site's own rule still asks for it.
-        $spoofed = Signals::one('spoofed', $minHits);
-        $forged = $forged && ($condition === $spoofed || in_array($spoofed, $condition, true));
-        if (!$forged && !Condition::matches($condition, $result)) {
+        $this->keep(fn () => $this->notePlanGaps($signals, $minHits, $result, $countries));
+        if (!Condition::matches($condition, $result)) {
             return null;
         }
         $matched = [];
@@ -286,9 +291,6 @@ final class Detector
             if ($one !== null && Condition::matches([$one], $result)) {
                 $matched[] = $signal;
             }
-        }
-        if ($forged) {
-            $matched[] = 'spoofed';
         }
         return $matched;
     }
