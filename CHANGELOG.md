@@ -2,6 +2,17 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.6.13 - 2026-12-25
+
+### Fixes
+
+- Say on the Dashboard when your own proxy sets `X-Real-IP` and no `X-Forwarded-For`. A visitor could then send an `X-Forwarded-For` of their own and choose the address that was checked, until you name `X-Real-IP` as the header under Advanced ([`078d846`](https://github.com/vpndetection-io/wordpress-plugin/commit/078d84621aee534af0f1c75fcd4131f74d685bd0))
+- With Forged crawlers on, refuse each of several that arrive at once from one address: some got in without a verdict ([`078d846`](https://github.com/vpndetection-io/wordpress-plugin/commit/078d84621aee534af0f1c75fcd4131f74d685bd0))
+- Refuse a visitor who says Googlebot, Bingbot, Applebot or DuckDuckBot from an address their owners don't publish, once the address has used its four lookups with a crawler's name ([`078d846`](https://github.com/vpndetection-io/wordpress-plugin/commit/078d84621aee534af0f1c75fcd4131f74d685bd0))
+- Refuse a user agent that hides its crawler's name after 1,024 other characters ([`078d846`](https://github.com/vpndetection-io/wordpress-plugin/commit/078d84621aee534af0f1c75fcd4131f74d685bd0)), ([`d969525`](https://github.com/vpndetection-io/wordpress-plugin/commit/d969525338fb50eeffe9458602899313f9d76936))
+- Show no warning about Cloudflare's header where your site's own `vpndetection_client_ip` filter names the visitor ([`078d846`](https://github.com/vpndetection-io/wordpress-plugin/commit/078d84621aee534af0f1c75fcd4131f74d685bd0)), ([`d969525`](https://github.com/vpndetection-io/wordpress-plugin/commit/d969525338fb50eeffe9458602899313f9d76936))
+- Bundle `vpndetection/vpndetection` 5.4.0 ([`078d846`](https://github.com/vpndetection-io/wordpress-plugin/commit/078d84621aee534af0f1c75fcd4131f74d685bd0))
+
 ## 1.6.12 - 2026-12-24
 
 ### Fixes

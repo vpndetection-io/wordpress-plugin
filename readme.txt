@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.12
+Stable tag: 1.6.13
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -94,6 +94,12 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.6.13 =
+* If your own proxy, such as an nginx, tells WordPress the visitor's address in X-Real-IP and sets no X-Forwarded-For, the Dashboard now says so. Until you choose X-Real-IP under Advanced, a visitor can send the other header and pick the address that is checked.
+* Forged crawlers refuses each of several that arrive at once from one address, and a visitor who says Googlebot, Bingbot, Applebot or DuckDuckBot from an address those companies don't publish. Some got in before.
+* The warning about Cloudflare's header no longer shows on a site that names the visitor with its own filter.
+* The bundled VPNDetection PHP library is now 5.4.0.
 
 = 1.6.12 =
 * Checks IPv6 visitors on a site whose Cloudflare zone has Pseudo IPv4 set to overwrite headers. None of them were checked.
