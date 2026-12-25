@@ -2,6 +2,14 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.6.14 - 2026-12-25
+
+### Fixes
+
+- With Forged crawlers on, see a crawler's name that a client hides behind a stray byte, in angle brackets or inside a link ([`e20d84f`](https://github.com/vpndetection-io/wordpress-plugin/commit/e20d84f764cb5b8b562fed4dfe7b2d89e3e45eb9))
+- See any crawler named after the first 1,024 characters of a user agent, whatever name comes first, and one that starts just before them ([`e20d84f`](https://github.com/vpndetection-io/wordpress-plugin/commit/e20d84f764cb5b8b562fed4dfe7b2d89e3e45eb9)), ([`30ae4d6`](https://github.com/vpndetection-io/wordpress-plugin/commit/30ae4d64b6621af879988b01592827c9ec74d500))
+- Leave forged crawlers alone where your own `vpndetection_condition` rule doesn't ask for them. One that no lookup had carried was refused all the same ([`e20d84f`](https://github.com/vpndetection-io/wordpress-plugin/commit/e20d84f764cb5b8b562fed4dfe7b2d89e3e45eb9)), ([`30ae4d6`](https://github.com/vpndetection-io/wordpress-plugin/commit/30ae4d64b6621af879988b01592827c9ec74d500))
+
 ## 1.6.13 - 2026-12-25
 
 ### Fixes

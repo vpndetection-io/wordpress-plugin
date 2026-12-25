@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.13
+Stable tag: 1.6.14
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -94,6 +94,10 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.6.14 =
+* Forged crawlers catches a visitor who hides a crawler's name behind a stray byte, in angle brackets, inside a link or far into a long user agent. These got in before.
+* Where your own code replaces an area's rule, forged crawlers are refused only if that rule asks for them.
 
 = 1.6.13 =
 * If your own proxy, such as an nginx, tells WordPress the visitor's address in X-Real-IP and sets no X-Forwarded-For, the Dashboard now says so. Until you choose X-Real-IP under Advanced, a visitor can send the other header and pick the address that is checked.
