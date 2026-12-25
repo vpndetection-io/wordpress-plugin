@@ -115,7 +115,7 @@ final class Pages
     private function judge(string $path): ?Verdict
     {
         $ip = $this->detector->address();
-        if ($ip !== null && Address::inBlocks($ip, self::crawlers())) {
+        if ($ip !== null && self::isSearchCrawler($ip)) {
             return null;
         }
         return $this->detector->judge('pages', ['path' => mb_substr($path, 0, 191)], self::vouchedCrawler(...));
@@ -214,6 +214,12 @@ final class Pages
             }
         }
         return false;
+    }
+
+    /** Whether Google, Bing, Apple or DuckDuckGo publishes the address as one its crawler uses. */
+    public static function isSearchCrawler(string $ip): bool
+    {
+        return Address::inBlocks($ip, self::crawlers());
     }
 
     /** @return list<array{0: string, 1: string}> */

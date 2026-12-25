@@ -158,6 +158,8 @@ final class Page
         $ip = $where && !$here ? $this->plugin->detector->address() : null;
         if ($ip !== null && $this->refusedCloudflare($ip, $server)) {
             printf('<div class="notice notice-warning"><p>VPNDetection: %s</p></div>', esc_html($this->cloudflareWarning($ip, $server)));
+        } elseif ($ip !== null && $this->realIpAlone($server)) {
+            printf('<div class="notice notice-warning"><p>VPNDetection: %s</p></div>', esc_html($this->realIpWarning()));
         }
         if ($screen !== null && $screen->id === 'plugins' && get_option(self::SET_UP) !== '1') {
             printf(
@@ -404,6 +406,8 @@ final class Page
             )));
         } elseif ($this->refusedCloudflare($ip, $server)) {
             printf('<p class="vpnd-warn">%s</p>', esc_html($this->cloudflareWarning($ip, $server)));
+        } elseif ($this->realIpAlone($server)) {
+            printf('<p class="vpnd-warn">%s</p>', esc_html($this->realIpWarning()));
         }
         echo '</div>';
     }
@@ -417,7 +421,24 @@ final class Page
     private function refusedCloudflare(string $ip, array $server): bool
     {
         $named = ClientAddress::cloudflareVisitor($server);
-        return $this->plugin->settings->get('proxy') === ClientAddress::AUTO && $named !== null && $named !== $ip;
+        return $this->plugin->settings->get('proxy') === ClientAddress::AUTO && $named !== null && $named !== $ip
+            && !$this->plugin->detector->addressFiltered();
+    }
+
+    /**
+     * Whether the site's own proxy sets X-Real-IP and no X-Forwarded-For, which a visitor can then write themselves.
+     *
+     * @param array<string, string> $server
+     */
+    private function realIpAlone(array $server): bool
+    {
+        return $this->plugin->settings->get('proxy') === ClientAddress::AUTO && ClientAddress::realIpAlone($server)
+            && !$this->plugin->detector->addressFiltered();
+    }
+
+    private function realIpWarning(): string
+    {
+        return __('Your own proxy names visitors in X-Real-IP and sets no X-Forwarded-For, so a visitor can send an X-Forwarded-For of their own and choose the address that is checked. Set Visitor address under Advanced to Behind another proxy, CDN or load balancer, with X-Real-IP as the header. Its addresses can stay empty.', 'vpndetection');
     }
 
     /** @param array<string, string> $server */
@@ -428,7 +449,7 @@ final class Page
         if ($ip === \VPNDetection\WordPress\Address::normalize($server['REMOTE_ADDR'] ?? '')) {
             return sprintf(
                 /* translators: %s: an IP address. */
-                __('Your request carried CF-Connecting-IP, which the plugin does not believe, since it came from %s and that is not one of Cloudflare\'s addresses. If that is a load balancer of yours behind Cloudflare, set Visitor address under Advanced to Behind another proxy, CDN or load balancer, with its addresses and CF-Connecting-IP as the header. Until then every visitor may look like that address.', 'vpndetection'),
+                __('Your request carried CF-Connecting-IP, which the plugin does not believe, since it came from %s and that is not one of Cloudflare\'s addresses. If that is a load balancer of yours that takes traffic from Cloudflare alone, set Visitor address under Advanced to Behind another proxy, CDN or load balancer, with its addresses and CF-Connecting-IP as the header. Until then every visitor may look like that address.', 'vpndetection'),
                 $ip,
             );
         }

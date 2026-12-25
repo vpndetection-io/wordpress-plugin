@@ -327,6 +327,22 @@ done
 check "  ... while every crawler the address claims is refused" "$codes" "^(403){8}$"
 check "  ... at most four of them carried by a lookup" \
     "$(docker exec "${run}-stub" sh -c "grep -c ' /${CLEAN} max-key ua=' /tmp/stub.log || true")" "^4$"
+# Of a burst, the SDK counts each agent before the plugin does. Taking the plugin's count away leaves the two as a burst does.
+forget_agents() {
+    wp eval "(new \\VPNDetection\\WordPress\\Store())->set('agents_' . md5('$1'), null, 1);" > /dev/null
+}
+forget_agents "$CLEAN"
+check "  ... and so is one the SDK withheld, with no verdict kept on the others" \
+    "$(visit "$CLEAN" http://wp/ -A "${GOOGLEBOT_AGENT} 9")" "^HTTP/1.1 403"
+padded="$(printf 'x%.0s' {1..1100}) ${GOOGLEBOT_AGENT}"
+check "  ... or whose name is past what the SDK reads" "$(visit 81.2.69.161 http://wp/ -A "$padded")" "^HTTP/1.1 403"
+for i in a b c d e; do
+    codes="$(visit 81.2.69.162 http://wp/ -A "${i}-monitor-bot" -o /dev/null -w '%{http_code}')"
+done
+check "  ... where a fifth honest bot from one address is served" "$codes" "^200$"
+check "  ... and a forged Googlebot after it refused" "$(visit 81.2.69.162 http://wp/ -A "$GOOGLEBOT_AGENT")" "^HTTP/1.1 403"
+check "  ... but not Googlebot itself" "$(visit "$GOOGLEBOT" http://wp/ -A "$padded")" "^HTTP/1.1 200"
+check_not "  ... nor is the plan said to lack the check" "$(wp option get vpndetection_diagnostics --format=json)" '"spoofed"'
 settings "{\"signals\":[\"vpn\",\"hosting\"],\"areas\":$(areas pages block),\"pages_scope\":\"site\"}"
 out="$(visit "$VPN" http://wp/wp-json/vpndetection/v1/check -H 'Content-Type: application/json' -d '{"path":"/"}')"
 check "the browser check refuses a VPN visitor" "$out" '"blocked":true'
@@ -367,6 +383,19 @@ check "  ... on the Dashboard too, which an administrator sees without looking f
     "VPNDetection: Your request carried CF-Connecting-IP"
 check_not "  ... and not where the request has none" "$(visit "$CLEAN" -b /tmp/vpnd-admin 'http://wp/wp-admin/index.php')" \
     "Your request carried CF-Connecting-IP"
+real_ip() {
+    docker exec "${run}-cli" curl -sS -i -b /tmp/vpnd-admin -H "X-Real-IP: ${CLEAN}" "$@"
+}
+check "a proxy that sets X-Real-IP alone is named on the Dashboard, since a visitor can write the other header" \
+    "$(real_ip http://wp/wp-admin/index.php)" "VPNDetection: Your own proxy names visitors in X-Real-IP"
+check "  ... and in the settings" "$(real_ip 'http://wp/wp-admin/options-general.php?page=vpndetection')" \
+    "Your own proxy names visitors in X-Real-IP"
+check_not "  ... and one that sets both is not" "$(real_ip -H "X-Forwarded-For: ${CLEAN}" http://wp/wp-admin/index.php)" \
+    "Your own proxy names visitors"
+settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"proxy\":\"custom\",\"proxy_header\":\"X-Real-IP\",\"proxy_trusted\":\"\"}"
+check "  ... and with that header chosen, one a visitor wrote is not read" "$(docker exec "${run}-cli" \
+    curl -sS -i -H "X-Forwarded-For: ${CLEAN}" -H "X-Real-IP: ${VPN}" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
+check_not "  ... nor is anybody told of it" "$(real_ip http://wp/wp-admin/index.php)" "Your own proxy names visitors"
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"proxy\":\"direct\"}"
 check_not "Direct ignores X-Forwarded-For" "$(visit "$VPN" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"proxy\":\"cloudflare\"}"

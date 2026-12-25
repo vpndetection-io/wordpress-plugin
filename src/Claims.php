@@ -12,11 +12,18 @@ defined('ABSPATH') || exit;
 /**
  * The crawler agents each address was looked up with, kept beside the answers. Only a crawler's agent
  * rides a lookup, and one address is looked up with at most MAX_AGENTS of them while its answers are
- * cached; past that, a claim is judged spoofed where one of the address's earlier ones was.
+ * cached, an hour at least; past that, a claim is judged spoofed where one of the address's earlier ones was,
+ * or where it names a crawler that would come from a published address.
  */
 final class Claims
 {
     public const MAX_AGENTS = Core::MAX_AGENTS_PER_ADDRESS;
+
+    /** The SDK's core reads this much of an agent, and sends none that names its crawler only past it. */
+    private const AGENT_BYTES = 1024;
+
+    /** The crawlers whose owners publish every address they come from, as Pages::isSearchCrawler reads them. */
+    private const PUBLISHED = '/googlebot|bingbot|applebot|duckduckbot/i';
 
     public function __construct(private readonly Store $store, private readonly int $ttl)
     {
@@ -40,6 +47,15 @@ final class Claims
         $tag = self::tag($agent);
         $sent = in_array($tag, $seen['agents'], true) || count($seen['agents']) < self::MAX_AGENTS;
         return [$sent, $seen['spoofed']];
+    }
+
+    /**
+     * Whether an address that nothing vouches for is reason enough to call this agent forged, where no lookup carried
+     * it: it names its crawler past what the core reads, or names one that would come from a published address.
+     */
+    public static function doubted(string $agent): bool
+    {
+        return preg_match(self::PUBLISHED, $agent) === 1 || !self::namesCrawler(substr($agent, 0, self::AGENT_BYTES));
     }
 
     /**
