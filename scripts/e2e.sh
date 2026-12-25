@@ -343,6 +343,13 @@ check "  ... where a fifth honest bot from one address is served" "$codes" "^200
 check "  ... and a forged Googlebot after it refused" "$(visit 81.2.69.162 http://wp/ -A "$GOOGLEBOT_AGENT")" "^HTTP/1.1 403"
 check "  ... or hides behind another name" "$(visit 81.2.69.163 http://wp/ -A "x-bot ${padded}")" "^HTTP/1.1 403"
 check "  ... but not Googlebot itself" "$(visit "$GOOGLEBOT" http://wp/ -A "$padded")" "^HTTP/1.1 200"
+# The byte is written in the container, since docker passes an argument on as UTF-8.
+check "  ... and one byte that is no UTF-8 hides no name" "$(docker exec "${run}-cli" sh -c \
+    'curl -sS -i -H "X-Forwarded-For: 81.2.69.164" -A "$(printf "Googlebot/2.1 \\377")" http://wp/')" "^HTTP/1.1 403"
+check "  ... nor do angle brackets" "$(visit 81.2.69.165 http://wp/ -A 'Mozilla/5.0 <Googlebot/2.1>')" "^HTTP/1.1 403"
+inject rule "add_filter('vpndetection_condition', static fn () => [['isVpn' => true]]);"
+check "  ... where a site's own rule without forged crawlers has the last word" "$(visit 81.2.69.166 http://wp/ -A "$padded")" "^HTTP/1.1 200"
+eject rule
 check_not "  ... nor is the plan said to lack the check" "$(wp option get vpndetection_diagnostics --format=json)" '"spoofed"'
 settings "{\"signals\":[\"vpn\",\"hosting\"],\"areas\":$(areas pages block),\"pages_scope\":\"site\"}"
 out="$(visit "$VPN" http://wp/wp-json/vpndetection/v1/check -H 'Content-Type: application/json' -d '{"path":"/"}')"

@@ -25,8 +25,8 @@ final class Claims
     /** The crawlers whose owners publish every address they come from, as Pages::isSearchCrawler reads them. */
     private const PUBLISHED = '/googlebot|bingbot|applebot|duckduckbot/i';
 
-    /** A link to a page about a crawler is no claim to be it: Microsoft's own AdIdxBot links to bingbot.htm. */
-    private const LINK = '~https?://[^\s;)]+~i';
+    /** Microsoft's own AdIdxBot links to this page and is no Bingbot. Any other link is read, or a name could hide in one. */
+    private const BINGBOT_PAGE = '~https?://www\.bing\.com/bingbot\.htm(?![\w/])~i';
 
     public function __construct(private readonly Store $store, private readonly int $ttl)
     {
@@ -61,17 +61,18 @@ final class Claims
         return self::namesPublished($agent) || self::hidden($agent);
     }
 
-    /** Whether a crawler is named only past what the core reads, so that the API would judge something else. */
+    /** Whether a crawler is named past what the core reads, so that the API would judge something else. */
     public static function hidden(string $agent): bool
     {
         $head = substr($agent, 0, self::AGENT_BYTES);
         return (self::namesCrawler($agent) && !self::namesCrawler($head))
+            || self::namesCrawler(substr($agent, self::AGENT_BYTES))
             || (self::namesPublished($agent) && !self::namesPublished($head));
     }
 
     private static function namesPublished(string $agent): bool
     {
-        return preg_match(self::PUBLISHED, (string) preg_replace(self::LINK, '', $agent)) === 1;
+        return preg_match(self::PUBLISHED, (string) preg_replace(self::BINGBOT_PAGE, '', $agent)) === 1;
     }
 
     /**
