@@ -353,6 +353,9 @@ eject rule
 inject rule-list "add_filter('vpndetection_condition', static fn () => [['userAgent' => ['verdict' => ['spoofed']]]]);"
 check "  ... and one that asks for them its own way does too" "$(visit 81.2.69.167 http://wp/ -A "$padded")" "^HTTP/1.1 403"
 eject rule-list
+inject rule-agent "add_filter('vpndetection_condition', static fn () => [['userAgent' => ['agent' => 'Googlebot', 'verdict' => 'spoofed']]]);"
+check "  ... or by the crawler's name" "$(visit 81.2.69.168 http://wp/ -A "x-bot ${padded}")" "^HTTP/1.1 403"
+eject rule-agent
 settings "{\"signals\":[\"spoofed\"],\"areas\":$(areas login block)}"
 check "  ... a name past the cut taking no verdict away from the one before it" \
     "$(visit "$YANDEXBOT" http://wp/wp-login.php -d 'log=x&pwd=y' -A "Googlebot/2.1 $(printf 'x%.0s' {1..1100}) bot")" "posing as a crawler"
