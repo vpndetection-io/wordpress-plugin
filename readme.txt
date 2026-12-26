@@ -69,7 +69,7 @@ Not through the sign-in area while "Administrators can always sign in" is ticked
 
 = My whole site sits behind Cloudflare or a load balancer. Does that matter? =
 
-Cloudflare and a proxy on your server's private network are recognized automatically. Behind Cloudflare and a load balancer that adds its own public address, choose Behind Cloudflare if a proxy of yours comes after it. If the load balancer connects to WordPress itself, name its addresses, with CF-Connecting-IP as the header. For anything else, set Visitor address under Advanced to the proxy in front of you, or every visitor looks like the proxy. The "Your connection" box on the settings page shows which address the plugin sees.
+Cloudflare and a proxy on your server's private network are recognized automatically. Behind Cloudflare and a load balancer that adds its own public address, choose Behind Cloudflare if a proxy of yours comes after it. If the load balancer connects to WordPress itself and takes traffic from Cloudflare alone, name its addresses, with CF-Connecting-IP as the header. For anything else, set Visitor address under Advanced to the proxy in front of you, or every visitor looks like the proxy. The "Your connection" box on the settings page shows which address the plugin sees.
 
 = Can it block countries too? =
 

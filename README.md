@@ -31,7 +31,7 @@ You don't have to set anything for Cloudflare, or for a load balancer or nginx o
 
 | In front of your site | Choose |
 | --- | --- |
-| Cloudflare, then a load balancer with a public address of its own (Google Cloud's is one) | **Behind Cloudflare**, if a proxy of yours sits between that load balancer and WordPress. Your server then has to take traffic from Cloudflare alone, because your proxies pass on that header whoever wrote it. If the load balancer connects to WordPress itself, choose **Behind another proxy, CDN or load balancer**, with its addresses and `CF-Connecting-IP` as the header |
+| Cloudflare, then a load balancer with a public address of its own (Google Cloud's is one) | **Behind Cloudflare**, if a proxy of yours sits between that load balancer and WordPress. Your server then has to take traffic from Cloudflare alone, because your proxies pass on that header whoever wrote it. If the load balancer connects to WordPress itself, choose **Behind another proxy, CDN or load balancer**, with its addresses and `CF-Connecting-IP` as the header. The load balancer then has to take traffic from Cloudflare alone, or whoever reaches it directly writes that header themselves |
 | An nginx or another proxy of your own that sets only `X-Real-IP` | **Behind another proxy, CDN or load balancer**, with that header. It passes on the `X-Forwarded-For` a visitor wrote, and until you choose, the plugin reads that one first and checks whatever address is in it. The Dashboard says so when your own request shows such a proxy |
 | Another CDN or proxy | **Behind another proxy, CDN or load balancer**, with its addresses and the header it writes |
 
