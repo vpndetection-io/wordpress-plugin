@@ -192,9 +192,9 @@ if ($key === 'free-key') {
 $paid = ['ip' => $ip, 'asn' => $asn, 'is_bot' => in_array($ip, ['66.249.66.1', '5.255.253.1'], true)] + $flags + $details
     + $keyless;
 if ($agent !== '') {
-    $crawler = str_contains($agent, 'Googlebot');
+    $crawler = str_contains($agent, 'Googlebot') || str_contains($agent, 'GPTBot');
     $paid['user_agent'] = [
-        'agent' => $crawler ? 'Googlebot' : 'Unknown',
+        'agent' => $crawler ? (str_contains($agent, 'Googlebot') ? 'Googlebot' : 'GPTBot') : 'Unknown',
         'kind' => $crawler ? 'bot' : 'unknown',
         'verdict' => $crawler ? ($ip === '66.249.66.1' ? 'verified' : 'spoofed') : 'not_bot',
     ];

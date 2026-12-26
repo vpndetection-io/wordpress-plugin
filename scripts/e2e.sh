@@ -356,6 +356,13 @@ eject rule-list
 inject rule-agent "add_filter('vpndetection_condition', static fn () => [['userAgent' => ['agent' => 'Googlebot', 'verdict' => 'spoofed']]]);"
 check "  ... or by the crawler's name" "$(visit 81.2.69.168 http://wp/ -A "x-bot ${padded}")" "^HTTP/1.1 403"
 eject rule-agent
+inject rule-other "add_filter('vpndetection_condition', static fn () => [['userAgent' => ['agent' => 'GPTBot', 'verdict' => 'spoofed']]]);"
+codes=""
+for i in 1 2 3 4 5; do
+    codes+="$(visit 81.2.69.170 http://wp/ -A "GPTBot/1.${i}" -o /dev/null -w '%{http_code}')"
+done
+check "  ... whichever crawler that is, a fifth that no lookup carried included" "$codes" "^(403){5}$"
+eject rule-other
 settings "{\"signals\":[\"spoofed\"],\"areas\":$(areas login block)}"
 check "  ... a name past the cut taking no verdict away from the one before it" \
     "$(visit "$YANDEXBOT" http://wp/wp-login.php -d 'log=x&pwd=y' -A "Googlebot/2.1 $(printf 'x%.0s' {1..1100}) bot")" "posing as a crawler"
@@ -410,6 +417,9 @@ check "  ... and in the settings" "$(real_ip 'http://wp/wp-admin/options-general
     "Your own proxy names visitors in X-Real-IP"
 check_not "  ... and one that sets both is not" "$(real_ip -H "X-Forwarded-For: ${CLEAN}" http://wp/wp-admin/index.php)" \
     "Your own proxy names visitors"
+settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"proxy\":\"custom\",\"proxy_header\":\"X-Forwarded-For\",\"proxy_trusted\":\"\"}"
+check "  ... still, where the other header is chosen by hand" "$(real_ip http://wp/wp-admin/index.php)" \
+    "VPNDetection: Your own proxy names visitors in X-Real-IP"
 settings "{\"signals\":[\"vpn\"],\"areas\":$(areas login block),\"proxy\":\"custom\",\"proxy_header\":\"X-Real-IP\",\"proxy_trusted\":\"\"}"
 check "  ... and with that header chosen, one a visitor wrote is not read" "$(docker exec "${run}-cli" \
     curl -sS -i -H "X-Forwarded-For: ${CLEAN}" -H "X-Real-IP: ${VPN}" http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
