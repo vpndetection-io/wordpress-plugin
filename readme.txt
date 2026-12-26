@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.15
+Stable tag: 1.6.16
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -94,6 +94,9 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.6.16 =
+* Eight more crawlers are known by name.
 
 = 1.6.15 =
 * Where your own code replaces an area's rule and asks for a forged crawler by its name, such as Googlebot, it now catches every one. Those that VPNDetection hadn't been asked about got in.
