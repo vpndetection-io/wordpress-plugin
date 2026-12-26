@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.6.15 - 2026-12-26
+
+### Fixes
+
+- Catch a forged crawler that no lookup carried by a `vpndetection_condition` rule that asks for its name, `Googlebot` or any other. It got in before ([`9ea7264`](https://github.com/vpndetection-io/wordpress-plugin/commit/9ea726458aadb083cc80d132da09413dd20f9539)), ([`bffb930`](https://github.com/vpndetection-io/wordpress-plugin/commit/bffb930a14737d9e7d4f5ce461c97e196a9904c8))
+- Go on warning about a proxy that sets only `X-Real-IP` where `X-Forwarded-For` is chosen under Advanced: a visitor can still pick the address that is checked ([`6ed7054`](https://github.com/vpndetection-io/wordpress-plugin/commit/6ed70540a2ed6293fa429c30f9d442d52aea43ba))
+
 ## 1.6.14 - 2026-12-25
 
 ### Fixes
