@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.16
+Stable tag: 1.6.17
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -94,6 +94,10 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.6.17 =
+* With Forged crawlers on, your own rule that asks for a crawler by its name now catches four kinds of user agent that got by: a name cut in two at the 1,024th character, Yeti, a link to a page such as robots.html, and a second crawler named far behind the first.
+* Your API key stays out of PHP's error dumps, and four more crawlers are known by name.
 
 = 1.6.16 =
 * Eight more crawlers are known by name.
