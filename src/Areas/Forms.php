@@ -11,7 +11,7 @@ defined('ABSPATH') || exit;
 
 /**
  * Contact forms: Contact Form 7, which refuses a submission it is told is spam and logs why, and
- * WPForms and Fluent Forms, which show the form's own error.
+ * WPForms, Fluent Forms, Forminator, Ninja Forms and Formidable Forms, which show the form's own error.
  */
 final class Forms
 {
@@ -22,7 +22,8 @@ final class Forms
     /** Whether any form plugin this area knows is active. */
     public static function available(): bool
     {
-        return defined('WPCF7_VERSION') || function_exists('wpforms') || defined('FLUENTFORM_VERSION');
+        return defined('WPCF7_VERSION') || function_exists('wpforms') || defined('FLUENTFORM_VERSION')
+            || defined('FORMINATOR_VERSION') || function_exists('Ninja_Forms') || function_exists('load_formidable_forms');
     }
 
     public function register(): void
@@ -30,6 +31,9 @@ final class Forms
         add_filter('wpcf7_spam', [$this, 'contactForm7'], 99, 2);
         add_filter('wpforms_process_initial_errors', [$this, 'wpforms'], 99, 2);
         add_filter('fluentform/validation_errors', [$this, 'fluentForms'], 99, 3);
+        add_filter('forminator_custom_form_submit_errors', [$this, 'forminator'], 99, 2);
+        add_filter('ninja_forms_submit_data', [$this, 'ninjaForms'], 99);
+        add_filter('frm_validate_entry', [$this, 'formidable'], 99, 2);
     }
 
     /**
@@ -97,6 +101,77 @@ final class Forms
         $verdict = $this->detector->judge('forms', ['form' => $title]);
         if ($verdict !== null && $verdict->enforced()) {
             $errors['_vpndetection'] = esc_html($this->settings->message($verdict));
+        }
+        return $errors;
+    }
+
+    /**
+     * Forminator shows an error it is handed beside the field it names, and one naming no field nowhere, so the
+     * message goes as the exception Forminator itself refuses a form with, before it stores the entry or a file.
+     * Its sign-in forms come through here too, before the password is read, and are the sign-in area's to judge.
+     *
+     * @param mixed $errors
+     * @param mixed $formId
+     * @return mixed
+     * @throws \Exception With the message Forminator shows above the form.
+     */
+    public function forminator($errors, $formId = 0)
+    {
+        $form = \Forminator_API::get_form((int) $formId);
+        $settings = is_object($form) && isset($form->settings) && is_array($form->settings) ? $form->settings : [];
+        if (($settings['form-type'] ?? '') === 'login') {
+            return $errors;
+        }
+        // The post's title is the name as a slug.
+        $verdict = $this->detector->judge('forms', ['form' => (string) ($settings['formName'] ?? '')]);
+        if ($verdict !== null && $verdict->enforced()) {
+            throw new \Exception(esc_html($this->settings->message($verdict)));
+        }
+        return $errors;
+    }
+
+    /**
+     * Ninja Forms has a place for an error on the whole form but reads none from this filter, so a refusal is the
+     * answer itself, in the shape its script shows, before any of the form's actions stores or mails the entry.
+     *
+     * @param mixed $data
+     * @return mixed
+     */
+    public function ninjaForms($data)
+    {
+        if (!is_array($data) || !isset($data['id'])) {
+            return $data;
+        }
+        $title = (string) \Ninja_Forms()->form((int) $data['id'])->get()->get_setting('title');
+        $verdict = $this->detector->judge('forms', ['form' => $title]);
+        if ($verdict !== null && $verdict->enforced()) {
+            wp_send_json([
+                'data' => [],
+                'errors' => ['form' => ['vpndetection' => esc_html($this->settings->message($verdict))]],
+                'debug' => [],
+            ]);
+        }
+        return $data;
+    }
+
+    /**
+     * Formidable Forms shows an error that names no field above the form. It checks an entry that staff edit, or that
+     * another service sends over the REST API, with the same filter, and neither is a visitor's.
+     *
+     * @param mixed $errors
+     * @param mixed $values
+     * @return mixed
+     */
+    public function formidable($errors, $values = null)
+    {
+        if (!is_array($errors) || (is_admin() && !wp_doing_ajax()) || (defined('REST_REQUEST') && REST_REQUEST)) {
+            return $errors;
+        }
+        $id = is_array($values) ? (int) ($values['form_id'] ?? 0) : 0;
+        $title = (string) \FrmForm::getName($id);
+        $verdict = $this->detector->judge('forms', ['form' => $title]);
+        if ($verdict !== null && $verdict->enforced()) {
+            $errors['vpndetection'] = esc_html($this->settings->message($verdict));
         }
         return $errors;
     }

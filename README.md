@@ -47,7 +47,7 @@ You probably don't know yet how many of your own customers use a VPN. So set eac
 | **New accounts** | sign-ups on WordPress, a multisite network and **My account** | refuse |
 | **Password resets** | whoever asks for the email | refuse |
 | **Comments** | commenters who aren't signed in, but no pingbacks, since those always come from a server | hold for moderation, mark as spam, refuse |
-| **Contact forms** | senders in Contact Form 7, WPForms and Fluent Forms | refuse |
+| **Contact forms** | senders in Contact Form 7, WPForms, Forminator, Ninja Forms, Fluent Forms and Formidable Forms | refuse |
 | **Checkout** | buyers in WooCommerce's classic and block checkout | hold the order, refuse it |
 | **Pages** | readers who aren't signed in, on the whole site or on the post types and paths you name | refuse, or send them to a page of yours |
 
@@ -55,7 +55,7 @@ Some of this you'd otherwise find out from a customer:
 
 - Sign-in is judged after the password check, so a refusal never tells a stranger that the password was right. Administrators get in from anywhere unless you untick **Administrators can always sign in**. If you untick it and lock yourself out, rename the folder `wp-content/plugins/vpndetection` and the plugin is off.
 - A tool with an application password for the REST API isn't signing in, so nothing checks it. An app on XML-RPC is checked, and all it hears is that the password is wrong.
-- **Mark as spam** and **Block** come to the same thing for a contact form. Your own message, from **What a refused visitor sees**, appears in WPForms and Fluent Forms. Contact Form 7 only says that something went wrong.
+- **Mark as spam** and **Block** come to the same thing for a contact form. Your own message, from **What a refused visitor sees**, appears in all of them but Contact Form 7, which only says that something went wrong.
 
 ## Who you'd stop by mistake
 

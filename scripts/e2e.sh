@@ -550,6 +550,75 @@ out="$(visit "$CLEAN" http://wp/wp-admin/admin-ajax.php -d action=fluentform_sub
 check "  ... and takes a clean one" "$out" '"success":true'
 check "  ... storing only the clean one" "$(wp db query "SELECT COUNT(*) FROM ${ff_table}" --skip-column-names)" '^1$'
 
+# The three below come one at a time, since WP-CLI's 128 MB don't hold them all beside WooCommerce.
+wp plugin deactivate contact-form-7 wpforms-lite fluentform > /dev/null
+wp plugin install forminator --activate > /dev/null
+# Its submissions are of a form made as its own editor makes one, the nonce a visitor's.
+fm="$(wp eval '
+    $field = ["id" => "text-1", "element_id" => "text-1", "form_id" => "wrapper-1", "type" => "text", "cols" => 12, "field_label" => "Name"];
+    foreach (["contact-us-sales" => "Contact us (Sales)", "members" => "Members"] as $slug => $name) {
+        $settings = ["formName" => $name, "store" => true, "form-expire" => "no_expire"] + ($slug === "members" ? ["form-type" => "login"] : []);
+        echo Forminator_API::add_form($slug, [["wrapper_id" => "wrapper-1", "fields" => [$field]]], $settings), " ";
+    }')"
+read -r fm fm_login <<< "$fm"
+# forminator <address> [<form>]
+function forminator() {
+    local nonce form="${2:-$fm}"
+    nonce="$(wp eval "echo wp_create_nonce('forminator_submit_form${form}');")"
+    visit "$1" http://wp/wp-admin/admin-ajax.php -d action=forminator_submit_form_custom-forms -d "form_id=${form}" \
+        -d "forminator_nonce=${nonce}" -d 'text-1=Someone' -d page_id=1
+}
+check "Forminator refuses a VPN visitor with the site's message" "$(forminator "$VPN")" "\"message\":\".*${MESSAGE}"
+check "  ... and takes a clean one" "$(forminator "$CLEAN")" '"success":true'
+check "  ... storing only the clean one" "$(wp eval "echo count(Forminator_API::get_entries(${fm}));")" '^1$'
+check "  ... and logging the form by its name" "$(wp db query "SELECT detail FROM $(wp db prefix)vpndetection_activity WHERE area = 'forms' ORDER BY id DESC LIMIT 1" --skip-column-names)" '^Contact us \(Sales\)$'
+check_not "  ... and leaves a sign-in form to the sign-in area" "$(forminator "$VPN" "$fm_login")" "${MESSAGE}"
+
+wp plugin deactivate forminator > /dev/null
+
+# Ninja Forms needs WordPress 7.0 from 3.16, so a leg below it tests 3.7.3.
+ninjaforms=()
+if [ "$(printf '%s\n' 7.0 "$wpv" | sort -V | head -1)" != 7.0 ] ; then
+    ninjaforms=(--version=3.7.3)
+fi
+wp plugin install ninja-forms "${ninjaforms[@]}" --activate > /dev/null
+nf="$(wp db query "SELECT id FROM $(wp db prefix)nf3_forms ORDER BY id LIMIT 1" --skip-column-names)"
+function ninja() {
+    local nonce fields
+    nonce="$(wp eval 'echo wp_create_nonce("ninja_forms_display_nonce_1");')"
+    fields="$(wp eval "
+        \$fields = [];
+        foreach (Ninja_Forms()->form(${nf})->get_fields() as \$field) {
+            \$value = ['email' => 'someone@example.com', 'submit' => ''][\$field->get_setting('type')] ?? 'Someone';
+            \$fields[\$field->get_id()] = ['id' => \$field->get_id(), 'value' => \$value];
+        }
+        echo wp_json_encode(['id' => '${nf}', 'fields' => \$fields, 'settings' => (object) [], 'extra' => (object) []]);")"
+    visit "$1" http://wp/wp-admin/admin-ajax.php -d action=nf_ajax_submit -d "security=${nonce}" -d nonce_ts=1 \
+        --data-urlencode "formData=${fields}"
+}
+check "Ninja Forms refuses a VPN visitor with the site's message" "$(ninja "$VPN")" "\"errors\":\{\"form\":\{\"vpndetection\":\".*${MESSAGE}"
+check "  ... and takes a clean one" "$(ninja "$CLEAN")" '"errors":\[\]'
+check "  ... storing only the clean one" "$(wp post list --post_type=nf_sub --format=count)" '^1$'
+
+wp plugin deactivate ninja-forms > /dev/null
+
+wp plugin install formidable --activate > /dev/null
+frm="$(wp eval '
+    FrmAppController::install();
+    $form = FrmForm::create(["name" => "Contact", "description" => "", "status" => "published", "form_key" => "vpnd-contact"]);
+    $field = FrmField::create(["form_id" => $form, "type" => "text", "name" => "Name", "field_key" => "vpnd-name", "required" => 0]);
+    $page = wp_insert_post(["post_type" => "page", "post_status" => "publish", "post_title" => "Contact us", "post_name" => "frm-contact", "post_content" => "[formidable id=$form]"]);
+    echo "$form $field";' | tail -1)"
+read -r frm_form frm_field <<< "$frm"
+function formidable() {
+    visit "$1" http://wp/frm-contact/ -d frm_action=create -d "form_id=${frm_form}" -d item_key= -d "item_meta[${frm_field}]=Someone" -d 'item_meta[0]='
+}
+check "Formidable Forms refuses a VPN visitor with the site's message" "$(formidable "$VPN")" "${MESSAGE}"
+check_not "  ... and not a clean one" "$(formidable "$CLEAN")" "${MESSAGE}"
+check "  ... storing only the clean one" "$(wp db query "SELECT COUNT(*) FROM $(wp db prefix)frm_items" --skip-column-names)" '^1$'
+wp plugin deactivate formidable > /dev/null
+check "the log names each form" "$(wp db query "SELECT DISTINCT detail FROM $(wp db prefix)vpndetection_activity WHERE area = 'forms' ORDER BY id DESC LIMIT 4" --skip-column-names | tr '\n' ',')" "Contact"
+
 echo "==> WooCommerce checkout"
 wp plugin install woocommerce "${woocommerce[@]}" --activate > /dev/null
 wp option update woocommerce_cod_settings '{"enabled":"yes","title":"Cash on delivery"}' --format=json > /dev/null
