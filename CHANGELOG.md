@@ -6,7 +6,7 @@ What each release changed for you, newest first. Each line is a commit's summary
 
 ### Fixes
 
-- Give a `vpndetection_condition` rule the right crawler name for four kinds of user agent, which got past a rule on the name: one cut in two at the 1,024th character, `Yeti/1.1`, one with a link such as `/robots.html`, and one with a bare `bot` far behind it ([`8e9e31b`](https://github.com/vpndetection-io/wordpress-plugin/commit/8e9e31b1806640830829c94be7b8f3a7b75616b6))
+- Give a `vpndetection_condition` rule the right crawler name for four kinds of user agent, which got past a rule on the name: one cut in two at the 1,024th character, `Yeti/1.1`, one with a link such as `/robots.html`, and one with a bare `bot` far behind it ([`8e9e31b`](https://github.com/vpndetection-io/wordpress-plugin/commit/8e9e31b1806640830829c94be7b8f3a7b75616b6)), ([`dcad2f5`](https://github.com/vpndetection-io/wordpress-plugin/commit/dcad2f55ec5a071b1bdd1488857553e43ad3d387))
 - Bundle `vpndetection/vpndetection` 5.4.3, which keeps your API key out of error dumps and knows four more crawlers ([`31a9ebd`](https://github.com/vpndetection-io/wordpress-plugin/commit/31a9ebdeb2e0fceea9344dcad1c267e3961d23ae))
 
 ## 1.6.16 - 2026-12-26
