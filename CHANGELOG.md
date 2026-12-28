@@ -2,6 +2,18 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.7.0 - 2026-12-28
+
+### Features
+
+- Check entries in Forminator, Ninja Forms and Formidable Forms. If Contact forms is already on, theirs are checked from this version on ([`a1ee75e`](https://github.com/vpndetection-io/wordpress-plugin/commit/a1ee75ea879e798f30db8c590161f60306f9b099))
+
+### Fixes
+
+- Refuse a buyer before PayPal opens, in WPForms and Formidable Forms. A buyer refused after approving a subscription was billed for a form you never got, in WPForms since 1.0.0 ([`438f5df`](https://github.com/vpndetection-io/wordpress-plugin/commit/438f5df4e5a248b56d8307e9420d1066842cf1db)), ([`1a4d4ee`](https://github.com/vpndetection-io/wordpress-plugin/commit/1a4d4ee0275bac21acdeb438a71cef51d7fe078f)), ([`a76a7ed`](https://github.com/vpndetection-io/wordpress-plugin/commit/a76a7edd83da2befb858acbeeb4923617b31721b))
+- Ask a visitor who couldn't be looked up to try again in a minute, whatever your own message says ([`a7850bb`](https://github.com/vpndetection-io/wordpress-plugin/commit/a7850bb563bf8829c40545b2f997b1320a742527))
+- Give a `vpndetection_condition` rule the name `GPTBot` for a forged `GPTBot.x_bot`, and `SpecificFeeds` where another crawler is named beside it. Both got past a rule on the name ([`0ff3a9b`](https://github.com/vpndetection-io/wordpress-plugin/commit/0ff3a9bcdcd5b38687962be35a7242cddc6f988d))
+
 ## 1.6.18 - 2026-12-28
 
 ### Fixes

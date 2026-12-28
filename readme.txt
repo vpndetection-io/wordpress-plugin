@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.18
+Stable tag: 1.7.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -94,6 +94,12 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.7.0 =
+* Contact forms now covers Forminator, Ninja Forms and Formidable Forms. If you already have it on, their entries are checked as soon as you update.
+* In a WPForms or Formidable form with a PayPal button, a buyer you refuse is told before PayPal opens. A buyer refused after approving a subscription there was billed for a form you never got.
+* If you refuse visitors when a check fails, they are now asked to try again in a minute, even where you wrote a message of your own.
+* With Forged crawlers on, your own rule that asks for a crawler by its name catches two more kinds of user agent that got by.
 
 = 1.6.18 =
 * A very long user agent is now read in a few milliseconds where the plugin looks for a crawler's name in it.
