@@ -6,6 +6,7 @@ namespace VPNDetection\WordPress\Areas;
 
 use VPNDetection\WordPress\Detector;
 use VPNDetection\WordPress\Settings;
+use VPNDetection\WordPress\Store;
 
 defined('ABSPATH') || exit;
 
@@ -90,6 +91,11 @@ final class Forms
     public function wpforms($errors, $form)
     {
         if (!is_array($errors) || !is_array($form) || !isset($form['id'])) {
+            return $errors;
+        }
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared by its hash alone; WPForms checks its own token.
+        $fields = isset($_POST['wpforms']['fields']) ? wp_unslash($_POST['wpforms']['fields']) : [];
+        if (self::subscribed('wpforms', (int) $form['id'], is_array($fields) ? array_column($fields, 'subscriptionID') : [])) {
             return $errors;
         }
         $title = (string) ($form['settings']['form_title'] ?? '');
@@ -185,6 +191,11 @@ final class Forms
             return $errors;
         }
         $id = is_array($values) ? (int) ($values['form_id'] ?? 0) : 0;
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Formidable's own field, read after its own checks.
+        $subscription = isset($_POST['paypal_subscription_id']) ? sanitize_text_field(wp_unslash($_POST['paypal_subscription_id'])) : '';
+        if (self::subscribed('formidable', $id, [$subscription])) {
+            return $errors;
+        }
         $title = (string) \FrmForm::getName($id);
         $verdict = $this->detector->judge('forms', ['form' => $title]);
         if ($verdict !== null && $verdict->enforced()) {
@@ -196,10 +207,14 @@ final class Forms
     /** Refuses a buyer before PayPal asks them to approve anything, with the error the form's own script shows. */
     public function payment(): void
     {
+        if ($this->settings->action('forms') === 'off') {
+            return;
+        }
         $wpforms = str_contains((string) current_action(), '_wpforms_');
-        // phpcs:disable WordPress.Security.NonceVerification.Missing -- only names the form in the log; the form builder checks its nonce next.
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- only says which form it is; the form builder checks its nonce next.
         if ($wpforms) {
-            $title = self::wpformsTitle(isset($_POST['wpforms']['id']) ? absint($_POST['wpforms']['id']) : 0);
+            $id = isset($_POST['wpforms']['id']) ? absint($_POST['wpforms']['id']) : 0;
+            $title = self::wpformsTitle($id);
         } else {
             $id = isset($_POST['form_id']) ? absint($_POST['form_id']) : 0;
             $title = class_exists('FrmForm') ? (string) \FrmForm::getName($id) : '';
@@ -211,6 +226,45 @@ final class Forms
             // WPForms prints the error as HTML and Formidable as text, where an entity would show.
             wp_send_json_error($wpforms ? esc_html($message) : $message);
         }
+        if (str_ends_with((string) current_action(), '_create_subscription')) {
+            self::keepSubscription($wpforms ? 'wpforms' : 'formidable', $id);
+        }
+    }
+
+    /**
+     * Keeps the ID of the subscription that the form builder goes on to answer this buyer with. PayPal bills it once
+     * they approve, and the form that follows can come from another network, so its entry is not judged again.
+     */
+    private static function keepSubscription(string $builder, int $form): void
+    {
+        ob_start(static function (string $answer) use ($builder, $form): string {
+            $data = json_decode($answer, true)['data'] ?? null;
+            $id = $data['subscriptionID'] ?? $data['id'] ?? null;
+            if (is_string($id) && $id !== '') {
+                (new Store())->set(self::subscriptionKey($builder, $form, $id), 1, DAY_IN_SECONDS);
+            }
+            return $answer;
+        });
+    }
+
+    /**
+     * Whether an entry carries a subscription whose buyer passed when they pressed this form's PayPal button.
+     *
+     * @param array<mixed> $ids
+     */
+    private static function subscribed(string $builder, int $form, array $ids): bool
+    {
+        foreach ($ids as $id) {
+            if (is_string($id) && $id !== '' && (new Store())->get(self::subscriptionKey($builder, $form, $id)) !== null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static function subscriptionKey(string $builder, int $form, string $id): string
+    {
+        return 'subscription_' . md5("{$builder}/{$form}/{$id}");
     }
 
     private static function wpformsTitle(int $id): string

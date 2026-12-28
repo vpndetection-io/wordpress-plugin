@@ -546,6 +546,16 @@ for step in create_order create_subscription subscription_processor_create ; do
     check "  ... and answers a clean one itself" "$(paypal "$CLEAN" "$step" "wpforms[id]=${wpf}")" 'You are not allowed to perform this action'
 done
 check "  ... logging the form by its name" "$(wp db query "SELECT detail FROM $(wp db prefix)vpndetection_activity WHERE area = 'forms' ORDER BY id DESC LIMIT 1" --skip-column-names)" '^Subscribe$'
+# PayPal bills a subscription once it's approved, so a buyer who passed keeps their entry from any network. WPForms and
+# Formidable are stood in for where they would ask PayPal for the subscription.
+inject subscription "foreach (['wpforms_paypal_commerce' => 'id', 'frm_paypal' => 'subscriptionID'] as \$who => \$key) { add_action(\"wp_ajax_nopriv_{\$who}_create_subscription\", static fn () => wp_send_json_success([\$key => 'I-PASSED']), 5); }"
+# wpforms_entry <the subscription its PayPal field holds>, sent by a VPN visitor
+function wpforms_entry() {
+    docker exec "${run}-cli" sh -c "HTTP_X_FORWARDED_FOR=${VPN} REMOTE_ADDR=10.0.0.2 wp --path=/var/www/html eval '\$_POST[\"wpforms\"] = [\"fields\" => [\"text\", [\"subscriptionID\" => \"$1\"]]]; echo wp_json_encode(apply_filters(\"wpforms_process_initial_errors\", [], [\"id\" => ${wpf}]));'"
+}
+check "a clean buyer's subscription is WPForms' to make" "$(paypal "$CLEAN" wpforms_paypal_commerce_create_subscription "wpforms[id]=${wpf}")" '"id":"I-PASSED"'
+check "  ... and their entry is taken from a VPN too" "$(wpforms_entry I-PASSED)" '^\[\]$'
+check "  ... and one with another subscription isn't" "$(wpforms_entry I-OTHER)" "$MESSAGE"
 # Fluent Forms needs WordPress 6.5 from 6.2.18, so a leg below it tests 6.2.17.
 if [ ${#fluentform[@]} -eq 0 ] && [ "$(printf '%s\n' 6.5 "$wpv" | sort -V | head -1)" != 6.5 ] ; then
     fluentform=(--version=6.2.17)
@@ -624,16 +634,26 @@ frm="$(wp eval '
 read -r frm_form frm_field <<< "$frm"
 # After an activation it sends the first admin request, admin-ajax.php's too, to its setup wizard.
 wp transient set frm_activation_redirect no > /dev/null
+# formidable <address> [<curl option>...]
 function formidable() {
-    visit "$1" http://wp/frm-contact/ -d frm_action=create -d "form_id=${frm_form}" -d item_key= -d "item_meta[${frm_field}]=Someone" -d 'item_meta[0]='
+    local ip="$1"
+    shift
+    visit "$ip" http://wp/frm-contact/ "$@" -d frm_action=create -d "form_id=${frm_form}" -d item_key= -d "item_meta[${frm_field}]=Someone" -d 'item_meta[0]='
 }
 check "Formidable Forms refuses a VPN visitor with the site's message" "$(formidable "$VPN")" "${MESSAGE}"
 check_not "  ... and not a clean one" "$(formidable "$CLEAN")" "${MESSAGE}"
 check "  ... storing only the clean one" "$(wp db query "SELECT COUNT(*) FROM $(wp db prefix)frm_items" --skip-column-names)" '^1$'
 for step in frm_paypal_create_order frm_paypal_create_subscription ; do
     check "  ... and a VPN visitor before PayPal is asked: ${step}" "$(paypal "$VPN" "$step" "form_id=${frm_form}")" '"success":false,"data":".*'"$MESSAGE"
-    check "  ... whose clean one it answers itself, for want of a nonce" "$(paypal "$CLEAN" "$step" "form_id=${frm_form}")" '^HTTP/1.1 403'
+    if [ "$step" = frm_paypal_create_order ] ; then
+        check "  ... whose clean one it answers itself, for want of a nonce" "$(paypal "$CLEAN" "$step" "form_id=${frm_form}")" '^HTTP/1.1 403'
+    fi
 done
+check "a clean buyer's subscription is Formidable's to make" "$(paypal "$CLEAN" frm_paypal_create_subscription "form_id=${frm_form}")" '"subscriptionID":"I-PASSED"'
+check_not "  ... and their entry is taken from a VPN too" "$(formidable "$VPN" -d paypal_subscription_id=I-PASSED)" "${MESSAGE}"
+check "  ... and one with another subscription isn't" "$(formidable "$VPN" -d paypal_subscription_id=I-OTHER)" "${MESSAGE}"
+check "  ... storing the clean visitor's and the buyer's" "$(wp db query "SELECT COUNT(*) FROM $(wp db prefix)frm_items" --skip-column-names)" '^2$'
+eject subscription
 wp plugin deactivate formidable > /dev/null
 check "the log names each form" "$(wp db query "SELECT DISTINCT detail FROM $(wp db prefix)vpndetection_activity WHERE area = 'forms' ORDER BY id DESC LIMIT 4" --skip-column-names | tr '\n' ',')" "Contact"
 
