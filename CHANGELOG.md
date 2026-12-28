@@ -6,8 +6,8 @@ What each release changed for you, newest first. Each line is a commit's summary
 
 ### Fixes
 
-- Read a very long user agent in a few milliseconds when looking for a crawler's name in it. One a visitor had padded took far longer ([`73b1693`](https://github.com/vpndetection-io/wordpress-plugin/commit/73b1693e569ed891bbe3e0102e852ddd348ab4f5))
-- Bundle `vpndetection/vpndetection` 5.5.0, which knows five more crawlers ([`504a1e7`](https://github.com/vpndetection-io/wordpress-plugin/commit/504a1e76786f990b3b337245fd6939de5d0c6a5f))
+- Read a very long user agent in a few milliseconds when looking for a crawler's name in it. One a visitor had padded took far longer ([`73b1693`](https://github.com/vpndetection-io/wordpress-plugin/commit/73b1693e569ed891bbe3e0102e852ddd348ab4f5)), ([`9f4781d`](https://github.com/vpndetection-io/wordpress-plugin/commit/9f4781dd4962df1391d85e6f62a776e8de0679eb))
+- Bundle `vpndetection/vpndetection` 5.5.0, which knows five more crawlers ([`504a1e7`](https://github.com/vpndetection-io/wordpress-plugin/commit/504a1e76786f990b3b337245fd6939de5d0c6a5f)), ([`9f4781d`](https://github.com/vpndetection-io/wordpress-plugin/commit/9f4781dd4962df1391d85e6f62a776e8de0679eb))
 
 ## 1.6.17 - 2026-12-27
 
