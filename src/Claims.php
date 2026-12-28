@@ -112,8 +112,9 @@ final class Claims
     {
         // A name is letters, digits and dashes, bar one such as archive.org_bot and those the SDK knows by more.
         $more = array_filter(Crawlers::TERMS, static fn (string $term): bool => preg_match('~^[a-z].*[^a-z0-9/-]~', $term) === 1);
-        $more = implode('|', ['(?:[a-z0-9-]+\.)+[a-z]+_bot', ...array_map(static fn (string $term): string => preg_quote($term, '~'), $more)]);
-        $word = "[a-z0-9-]*(?:{$more})[a-z0-9-]*|[a-z0-9-]+";
+        $more = implode('|', array_map(static fn (string $term): string => preg_quote($term, '~'), $more));
+        // Each run of letters is read once: a visitor writes the agent, and can make it as long as the server takes.
+        $word = "(?<![a-z0-9.-])(?:[a-z0-9-]++\\.)++[a-z]++_bot[a-z0-9-]*|[a-z0-9-]*(?:{$more})[a-z0-9-]*|[a-z0-9-]++";
         // With the slash after it, which the SDK knows some by, as Yeti is.
         preg_match_all("~(?:{$word})/?~i", $text, $words, PREG_OFFSET_CAPTURE);
         foreach ($words[0] as [$word, $at]) {

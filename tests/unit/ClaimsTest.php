@@ -83,6 +83,16 @@ final class ClaimsTest extends TestCase
         $this->assertSame('archive.org_bot', Claims::named('Mozilla/5.0 (compatible; archive.org_bot +http://archive.org/details/archive.org_bot)'));
     }
 
+    /** A visitor writes the agent, as long as the server takes it, and it is read on their own request. */
+    public function testReadsAVeryLongAgentQuickly(): void
+    {
+        foreach (['letters' => str_repeat('x', 64000), 'dotted letters' => str_repeat('x.', 32000)] as $what => $run) {
+            $start = microtime(true);
+            $this->assertSame('ClaudeBot', Claims::named("ClaudeBot/1.0 {$run}"), $what);
+            $this->assertLessThan(0.5, microtime(true) - $start, "seconds to read 64,000 {$what}");
+        }
+    }
+
     /** The store calls WordPress, which this suite has not: reaching it for a private address is an error. */
     public function testKeepsNothingForAPrivateAddress(): void
     {
