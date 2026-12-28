@@ -47,6 +47,8 @@ final class Forms
         add_filter('forminator_custom_form_submit_errors', [$this, 'forminator'], 99, 2);
         add_filter('ninja_forms_submit_data', [$this, 'ninjaForms'], 99);
         add_filter('frm_validate_entry', [$this, 'formidable'], 99, 2);
+        add_action('wpforms_process_complete', [$this, 'wpformsTaken'], 10, 3);
+        add_action('frm_after_create_entry', [$this, 'formidableTaken'], 10, 2);
         foreach (self::PAYMENT_STEPS as $step) {
             // Ahead of the form builder's own at 10, which ends the request.
             add_action('wp_ajax_' . $step, [$this, 'payment'], 1);
@@ -94,8 +96,7 @@ final class Forms
             return $errors;
         }
         // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared by its hash alone; WPForms checks its own token.
-        $fields = isset($_POST['wpforms']['fields']) ? wp_unslash($_POST['wpforms']['fields']) : [];
-        if (self::subscribed('wpforms', (int) $form['id'], is_array($fields) ? array_column($fields, 'subscriptionID') : [])) {
+        if ($this->subscribed('wpforms', (int) $form['id'], self::wpformsSubscription(wp_unslash($_POST['wpforms'] ?? []), $form))) {
             return $errors;
         }
         $title = (string) ($form['settings']['form_title'] ?? '');
@@ -191,9 +192,7 @@ final class Forms
             return $errors;
         }
         $id = is_array($values) ? (int) ($values['form_id'] ?? 0) : 0;
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Formidable's own field, read after its own checks.
-        $subscription = isset($_POST['paypal_subscription_id']) ? sanitize_text_field(wp_unslash($_POST['paypal_subscription_id'])) : '';
-        if (self::subscribed('formidable', $id, [$subscription])) {
+        if ($this->subscribed('formidable', $id, self::formidableSubscription())) {
             return $errors;
         }
         $title = (string) \FrmForm::getName($id);
@@ -227,7 +226,7 @@ final class Forms
             wp_send_json_error($wpforms ? esc_html($message) : $message);
         }
         if (str_ends_with((string) current_action(), '_create_subscription')) {
-            self::keepSubscription($wpforms ? 'wpforms' : 'formidable', $id);
+            $this->keepSubscription($wpforms ? 'wpforms' : 'formidable', $id);
         }
     }
 
@@ -235,36 +234,92 @@ final class Forms
      * Keeps the ID of the subscription that the form builder goes on to answer this buyer with. PayPal bills it once
      * they approve, and the form that follows can come from another network, so its entry is not judged again.
      */
-    private static function keepSubscription(string $builder, int $form): void
+    private function keepSubscription(string $builder, int $form): void
     {
-        ob_start(static function (string $answer) use ($builder, $form): string {
+        $id = null;
+        ob_start(static function (string $answer) use (&$id): string {
             $data = json_decode($answer, true)['data'] ?? null;
             $id = $data['subscriptionID'] ?? $data['id'] ?? null;
-            if (is_string($id) && $id !== '') {
-                (new Store())->set(self::subscriptionKey($builder, $form, $id), 1, DAY_IN_SECONDS);
-            }
             return $answer;
         });
+        // WordPress sends the answer at 1. Kept after it, so that no fault in a cache can cost the buyer the answer.
+        add_action('shutdown', function () use (&$id, $builder, $form): void {
+            if (is_string($id) && $id !== '') {
+                $this->detector->keep(static fn () => (new Store())->set(self::subscriptionKey($builder, $form, $id), 1, DAY_IN_SECONDS));
+            }
+        }, 2);
+    }
+
+    /** Whether an entry carries a subscription whose buyer passed when they pressed this form's PayPal button. */
+    private function subscribed(string $builder, int $form, string $id): bool
+    {
+        $kept = null;
+        if ($id !== '') {
+            $this->detector->keep(static function () use (&$kept, $builder, $form, $id): void {
+                $kept = (new Store())->get(self::subscriptionKey($builder, $form, $id));
+            });
+        }
+        return $kept !== null;
     }
 
     /**
-     * Whether an entry carries a subscription whose buyer passed when they pressed this form's PayPal button.
-     *
-     * @param array<mixed> $ids
+     * One button press is good for one entry. It ends once the entry is taken and not when it is checked, so a buyer
+     * can correct a field and send the form again.
      */
-    private static function subscribed(string $builder, int $form, array $ids): bool
+    private function endSubscription(string $builder, int $form, string $id): void
     {
-        foreach ($ids as $id) {
-            if (is_string($id) && $id !== '' && (new Store())->get(self::subscriptionKey($builder, $form, $id)) !== null) {
-                return true;
-            }
+        if ($id !== '') {
+            $this->detector->keep(static fn () => (new Store())->delete(self::subscriptionKey($builder, $form, $id)));
         }
-        return false;
+    }
+
+    /**
+     * @param mixed $fields
+     * @param mixed $entry
+     * @param mixed $form
+     */
+    public function wpformsTaken($fields, $entry = null, $form = null): void
+    {
+        if (is_array($form) && isset($form['id'])) {
+            $this->endSubscription('wpforms', (int) $form['id'], self::wpformsSubscription($entry, $form));
+        }
+    }
+
+    /**
+     * @param mixed $entryId
+     * @param mixed $formId
+     */
+    public function formidableTaken($entryId, $formId = 0): void
+    {
+        $this->endSubscription('formidable', (int) $formId, self::formidableSubscription());
     }
 
     private static function subscriptionKey(string $builder, int $form, string $id): string
     {
         return 'subscription_' . md5("{$builder}/{$form}/{$id}");
+    }
+
+    /**
+     * The subscription in the form's PayPal field, empty where it holds none.
+     *
+     * @param mixed $entry
+     * @param array<mixed> $form
+     */
+    private static function wpformsSubscription($entry, array $form): string
+    {
+        foreach (is_array($form['fields'] ?? null) ? $form['fields'] : [] as $key => $field) {
+            $id = ($field['type'] ?? '') === 'paypal-commerce' ? $entry['fields'][$key]['subscriptionID'] ?? '' : '';
+            if (is_string($id) && $id !== '') {
+                return $id;
+            }
+        }
+        return '';
+    }
+
+    private static function formidableSubscription(): string
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Formidable's own field, read after its own checks.
+        return isset($_POST['paypal_subscription_id']) ? sanitize_text_field(wp_unslash($_POST['paypal_subscription_id'])) : '';
     }
 
     private static function wpformsTitle(int $id): string
