@@ -24,7 +24,7 @@ function sanitize_key(string $key): string
 
 function get_option(string $name, mixed $default = false): mixed
 {
-    return ['time_format' => 'H:i', 'date_format' => 'Y-m-d'][$name] ?? $default;
+    return $GLOBALS['options'][$name] ?? ['time_format' => 'H:i', 'date_format' => 'Y-m-d'][$name] ?? $default;
 }
 
 function wp_date(string $format, ?int $timestamp = null): string
