@@ -15,6 +15,18 @@ defined('ABSPATH') || exit;
  */
 final class Forms
 {
+    /**
+     * The requests with which a form's PayPal button starts a payment, before the form is sent. PayPal bills a
+     * subscription once the buyer approves it, so refusing the entry alone would leave them paying for nothing.
+     */
+    private const PAYMENT_STEPS = [
+        'wpforms_paypal_commerce_create_order',
+        'wpforms_paypal_commerce_create_subscription',
+        'wpforms_paypal_commerce_subscription_processor_create',
+        'frm_paypal_create_order',
+        'frm_paypal_create_subscription',
+    ];
+
     public function __construct(private readonly Settings $settings, private readonly Detector $detector)
     {
     }
@@ -34,6 +46,11 @@ final class Forms
         add_filter('forminator_custom_form_submit_errors', [$this, 'forminator'], 99, 2);
         add_filter('ninja_forms_submit_data', [$this, 'ninjaForms'], 99);
         add_filter('frm_validate_entry', [$this, 'formidable'], 99, 2);
+        foreach (self::PAYMENT_STEPS as $step) {
+            // Ahead of the form builder's own at 10, which ends the request.
+            add_action('wp_ajax_' . $step, [$this, 'payment'], 1);
+            add_action('wp_ajax_nopriv_' . $step, [$this, 'payment'], 1);
+        }
     }
 
     /**
@@ -174,5 +191,31 @@ final class Forms
             $errors['vpndetection'] = esc_html($this->settings->message($verdict));
         }
         return $errors;
+    }
+
+    /** Refuses a buyer before PayPal asks them to approve anything, with the error the form's own script shows. */
+    public function payment(): void
+    {
+        $wpforms = str_contains((string) current_action(), '_wpforms_');
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- only names the form in the log; the form builder checks its nonce next.
+        if ($wpforms) {
+            $title = self::wpformsTitle(isset($_POST['wpforms']['id']) ? absint($_POST['wpforms']['id']) : 0);
+        } else {
+            $id = isset($_POST['form_id']) ? absint($_POST['form_id']) : 0;
+            $title = class_exists('FrmForm') ? (string) \FrmForm::getName($id) : '';
+        }
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
+        $verdict = $this->detector->judge('forms', ['form' => $title]);
+        if ($verdict !== null && $verdict->enforced()) {
+            $message = $this->settings->message($verdict);
+            // WPForms prints the error as HTML and Formidable as text, where an entity would show.
+            wp_send_json_error($wpforms ? esc_html($message) : $message);
+        }
+    }
+
+    private static function wpformsTitle(int $id): string
+    {
+        $form = function_exists('wpforms_decode') ? wpforms_decode(get_post_field('post_content', $id)) : null;
+        return is_array($form) ? (string) ($form['settings']['form_title'] ?? '') : '';
     }
 }

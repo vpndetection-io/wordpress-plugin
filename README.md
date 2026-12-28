@@ -56,6 +56,7 @@ Some of this you'd otherwise find out from a customer:
 - Sign-in is judged after the password check, so a refusal never tells a stranger that the password was right. Administrators get in from anywhere unless you untick **Administrators can always sign in**. If you untick it and lock yourself out, rename the folder `wp-content/plugins/vpndetection` and the plugin is off.
 - A tool with an application password for the REST API isn't signing in, so nothing checks it. An app on XML-RPC is checked, and all it hears is that the password is wrong.
 - **Mark as spam** and **Block** come to the same thing for a contact form. Your own message, from **What a refused visitor sees**, appears in all of them but Contact Form 7, which only says that something went wrong.
+- A PayPal button in a WPForms or Formidable form is checked as it's pressed. Whoever you refuse is told before PayPal opens, so nobody approves a payment for a form you won't take.
 
 ## Who you'd stop by mistake
 

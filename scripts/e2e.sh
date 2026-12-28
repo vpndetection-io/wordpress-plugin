@@ -534,6 +534,18 @@ check "WPForms still applies the filter the plugin hooks" \
     "apply_filters\( 'wpforms_process_initial_errors', \\\$this->errors, \\\$this->form_data \)"
 out="$(docker exec "${run}-cli" sh -c "HTTP_X_FORWARDED_FOR=${VPN} REMOTE_ADDR=10.0.0.2 wp --path=/var/www/html eval 'echo wp_json_encode(apply_filters(\"wpforms_process_initial_errors\", [], [\"id\" => 7, \"settings\" => [\"form_title\" => \"Contact\"]]));'")"
 check "  ... and WPForms then shows the form's error" "$out" '"7":\{"header":".*'"$MESSAGE"
+# paypal <address> <request> <the field that names the form>: what a form's PayPal button sends before the form itself.
+function paypal() {
+    visit "$1" "http://wp/wp-admin/admin-ajax.php?action=$2" -d "$3"
+}
+wpf="$(wp post create --post_type=wpforms --post_status=publish --post_title=Subscribe \
+    --post_content='{"settings":{"form_title":"Subscribe"}}' --porcelain)"
+for step in create_order create_subscription subscription_processor_create ; do
+    step="wpforms_paypal_commerce_${step}"
+    check "WPForms refuses a VPN visitor before PayPal is asked: ${step}" "$(paypal "$VPN" "$step" "wpforms[id]=${wpf}")" '"success":false,"data":".*'"$MESSAGE"
+    check "  ... and answers a clean one itself" "$(paypal "$CLEAN" "$step" "wpforms[id]=${wpf}")" 'You are not allowed to perform this action'
+done
+check "  ... logging the form by its name" "$(wp db query "SELECT detail FROM $(wp db prefix)vpndetection_activity WHERE area = 'forms' ORDER BY id DESC LIMIT 1" --skip-column-names)" '^Subscribe$'
 # Fluent Forms needs WordPress 6.5 from 6.2.18, so a leg below it tests 6.2.17.
 if [ ${#fluentform[@]} -eq 0 ] && [ "$(printf '%s\n' 6.5 "$wpv" | sort -V | head -1)" != 6.5 ] ; then
     fluentform=(--version=6.2.17)
@@ -610,12 +622,18 @@ frm="$(wp eval '
     $page = wp_insert_post(["post_type" => "page", "post_status" => "publish", "post_title" => "Contact us", "post_name" => "frm-contact", "post_content" => "[formidable id=$form]"]);
     echo "$form $field";' | tail -1)"
 read -r frm_form frm_field <<< "$frm"
+# After an activation it sends the first admin request, admin-ajax.php's too, to its setup wizard.
+wp transient set frm_activation_redirect no > /dev/null
 function formidable() {
     visit "$1" http://wp/frm-contact/ -d frm_action=create -d "form_id=${frm_form}" -d item_key= -d "item_meta[${frm_field}]=Someone" -d 'item_meta[0]='
 }
 check "Formidable Forms refuses a VPN visitor with the site's message" "$(formidable "$VPN")" "${MESSAGE}"
 check_not "  ... and not a clean one" "$(formidable "$CLEAN")" "${MESSAGE}"
 check "  ... storing only the clean one" "$(wp db query "SELECT COUNT(*) FROM $(wp db prefix)frm_items" --skip-column-names)" '^1$'
+for step in frm_paypal_create_order frm_paypal_create_subscription ; do
+    check "  ... and a VPN visitor before PayPal is asked: ${step}" "$(paypal "$VPN" "$step" "form_id=${frm_form}")" '"success":false,"data":".*'"$MESSAGE"
+    check "  ... whose clean one it answers itself, for want of a nonce" "$(paypal "$CLEAN" "$step" "form_id=${frm_form}")" '^HTTP/1.1 403'
+done
 wp plugin deactivate formidable > /dev/null
 check "the log names each form" "$(wp db query "SELECT DISTINCT detail FROM $(wp db prefix)vpndetection_activity WHERE area = 'forms' ORDER BY id DESC LIMIT 4" --skip-column-names | tr '\n' ',')" "Contact"
 
