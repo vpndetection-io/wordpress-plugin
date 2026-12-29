@@ -664,6 +664,13 @@ check_not "  ... and their entry is taken from a VPN too" "$(formidable "$VPN" -
 check "  ... and one with another subscription isn't" "$(formidable "$VPN" -d paypal_subscription_id=I-OTHER)" "${MESSAGE}"
 check "  ... nor a second one, once theirs is stored" "$(formidable "$VPN" -d paypal_subscription_id=I-PASSED -d "item_meta[${frm_field}]=Somebody else")" "${MESSAGE}"
 check "  ... storing the clean visitor's and the buyer's" "$(wp db query "SELECT COUNT(*) FROM $(wp db prefix)frm_items" --skip-column-names)" '^2$'
+inject subscription-flush "add_action('init', static fn () => remove_action('shutdown', 'wp_ob_end_flush_all', 1));"
+paypal "$CLEAN" frm_paypal_create_subscription "form_id=${frm_form}" > /dev/null
+check_not "  ... nor does a site that takes WordPress's own flush away lose the buyer's" "$(formidable "$VPN" -d paypal_subscription_id=I-PASSED -d "item_meta[${frm_field}]=Another buyer")" "${MESSAGE}"
+eject subscription-flush
+# Formidable Pro gives the site's administrators this, for the entries they edit on the site itself.
+wp cap add administrator frm_edit_entries > /dev/null
+check_not "staff who can edit Formidable's entries are no visitors of its form" "$(formidable "$VPN" -b /tmp/vpnd-admin -d "item_meta[${frm_field}]=Staff")" "${MESSAGE}"
 inject subscription-store "add_filter('pre_set_transient_vpndetection_subscription_' . md5('formidable/${frm_form}/I-PASSED'), ${fault});"
 check "a cache that fails leaves the buyer PayPal's answer" "$(paypal "$CLEAN" frm_paypal_create_subscription "form_id=${frm_form}")" '"subscriptionID":"I-PASSED"\}\}$'
 eject subscription-store
