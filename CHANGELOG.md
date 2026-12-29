@@ -2,6 +2,14 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.7.2 - 2026-12-29
+
+### Fixes
+
+- Take the entry of a PayPal buyer who passed, on a site where another plugin or a theme has taken WordPress's own output flush away. They could be refused after PayPal had billed them ([`a010db3`](https://github.com/vpndetection-io/wordpress-plugin/commit/a010db39fd84982a0a10aa0d0af209a3692b5a0e)) ([`73ca82a`](https://github.com/vpndetection-io/wordpress-plugin/commit/73ca82acd70edd10884d3da2f4227064074383b6))
+- Leave alone the entries that staff edit on the site itself in Formidable Forms, which were checked as a visitor's ([`a010db3`](https://github.com/vpndetection-io/wordpress-plugin/commit/a010db39fd84982a0a10aa0d0af209a3692b5a0e)) ([`73ca82a`](https://github.com/vpndetection-io/wordpress-plugin/commit/73ca82acd70edd10884d3da2f4227064074383b6))
+- Name `GPTBot` in a user agent such as `GPTBot-http://x.example`, which got past a rule on that crawler ([`95eebbc`](https://github.com/vpndetection-io/wordpress-plugin/commit/95eebbc2c8579fbfff6d64dd165d2f5d481261d7))
+
 ## 1.7.1 - 2026-12-29
 
 ### Fixes
