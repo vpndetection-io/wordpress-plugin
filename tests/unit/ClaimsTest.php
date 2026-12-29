@@ -87,6 +87,7 @@ final class ClaimsTest extends TestCase
         $this->assertSame('SpecificFeeds', Claims::named('SpecificFeeds- http://www.specificfeeds.com x-bot/1.0'));
         $this->assertSame('SpecificFeeds', Claims::named('x-bot ' . str_repeat('x', 1100) . ' SpecificFeeds- http://www.specificfeeds.com'));
         $this->assertSame('GPTBot', Claims::named('Mozilla/5.0 (compatible; .GPTBot.x_bot/1.0)'));
+        $this->assertSame('GPTBot', Claims::named('GPTBot-http://x.example'));
     }
 
     /** A visitor writes the agent, as long as the server takes it, and it is read on their own request. */
