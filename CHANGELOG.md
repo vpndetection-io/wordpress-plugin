@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.7.1 - 2026-12-29
+
+### Fixes
+
+- Bundle vpndetection 5.5.1, which knows three more crawlers by name ([`39b513d`](https://github.com/vpndetection-io/wordpress-plugin/commit/39b513d12e1cd851143d03b6bff00a121544ed9a))
+
 ## 1.7.0 - 2026-12-28
 
 ### Features
