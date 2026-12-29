@@ -190,7 +190,7 @@ final class Forms
     {
         if (
             !is_array($errors) || (is_admin() && !wp_doing_ajax()) || (defined('REST_REQUEST') && REST_REQUEST)
-            || current_user_can('frm_edit_entries')
+            || current_user_can('frm_edit_entries') || current_user_can('manage_options')
         ) {
             return $errors;
         }
@@ -248,9 +248,9 @@ final class Forms
         $level = ob_get_level();
         // WordPress sends the answer at 1. Kept after it, so that no fault in a cache can cost the buyer the answer.
         add_action('shutdown', function () use (&$id, $builder, $form, $level): void {
-            // Some sites take WordPress's own flush away.
-            while (ob_get_level() >= $level) {
-                ob_end_flush();
+            // Some sites take WordPress's own flush away. Another plugin's buffer above this one may refuse to end.
+            while (ob_get_level() >= $level && ob_end_flush()) {
+                continue;
             }
             if (is_string($id) && $id !== '') {
                 $this->detector->keep(static fn () => (new Store())->set(self::subscriptionKey($builder, $form, $id), 1, DAY_IN_SECONDS));
