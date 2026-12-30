@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.7.3 - 2026-12-30
+
+### Fixes
+
+- Leave staff alone at a Formidable form's PayPal button. An administrator on a VPN was refused there, though the form itself took their entry ([`a97dba0`](https://github.com/vpndetection-io/wordpress-plugin/commit/a97dba0f7fd984e13ba58312233730fda8701ce9), [`5d38729`](https://github.com/vpndetection-io/wordpress-plugin/commit/5d3872949140202cc0d80d603bb37ddd30c3b1aa))
+
 ## 1.7.2 - 2026-12-29
 
 ### Fixes

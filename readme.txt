@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.7.2
+Stable tag: 1.7.3
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -94,6 +94,9 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.7.3 =
+* An administrator on a VPN is no longer refused at the PayPal button of a Formidable form.
 
 = 1.7.2 =
 * In a WPForms or Formidable form with a PayPal button, a buyer who passed is no longer refused after PayPal billed them, on a site where another plugin has changed how WordPress sends its answers.
