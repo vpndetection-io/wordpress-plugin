@@ -743,6 +743,8 @@ if command -v node > /dev/null && node -e "require(process.env.PLAYWRIGHT_MODULE
     wp option delete vpndetection_api_key > /dev/null
     # The screenshots are the listing's: nothing the scenarios above left behind belongs on them.
     wp option delete vpndetection_diagnostics > /dev/null
+    # Nor is there an address to allow in a check that failed before it had one, the newest row by now.
+    wp db query "DELETE FROM wp_vpndetection_activity WHERE ip=''" > /dev/null
     settings '{"signals":["vpn","tor","hosting"]}'
     address="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "${run}-wp")"
     mkdir -p dist/screenshots
