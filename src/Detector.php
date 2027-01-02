@@ -274,7 +274,7 @@ final class Detector
         $builtIn = $area === 'checkout'
             ? Signals::checkout($signals, $result, (bool) $this->settings->get('checkout_skip_carrier_proxies'))
             : $signals;
-        $condition = Signals::condition($builtIn, $minHits, $result, $countries);
+        $rule = Signals::condition($builtIn, $minHits, $result, $countries);
         /**
          * Filters the rule an area blocks on, in the PHP SDK's condition format.
          *
@@ -282,7 +282,7 @@ final class Detector
          * @param string $area
          * @param list<string> $signals
          */
-        $condition = apply_filters('vpndetection_condition', $condition, $area, $signals);
+        $condition = apply_filters('vpndetection_condition', $rule, $area, $signals);
         // A rule that a checkout exception emptied still has plan warnings to keep.
         if (!is_array($condition) || ($condition === [] && $builtIn === $signals)) {
             return null;
@@ -299,7 +299,8 @@ final class Detector
             return null;
         }
         $matched = [];
-        foreach ($builtIn as $signal) {
+        // A rule of the site's own is named from every signal picked, as though no exception applied.
+        foreach ($condition === $rule ? $builtIn : $signals as $signal) {
             $one = Signals::one($signal, $minHits, $result, $countries);
             if ($one !== null && Condition::matches([$one], $result)) {
                 $matched[] = $signal;

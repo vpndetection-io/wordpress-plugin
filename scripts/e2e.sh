@@ -738,6 +738,12 @@ check "the exception lets a carrier's proxy order" "$(checkout 5.6.7.10)" '"orde
 check "  ... but no proxy off a carrier" "$(checkout "$RESPROXY")" "vpndetection_blocked"
 check "  ... nor one whose answer has no carrier flag" "$(checkout 5.6.7.11)" "vpndetection_blocked"
 check "  ... and Tor is still refused" "$(checkout 185.220.101.1)" "vpndetection_blocked"
+inject checkout-rule "add_filter('vpndetection_condition', static fn () => [['isResproxy' => true]]);"
+settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas checkout hold),${skip}}"
+order="$(checkout 5.6.7.10 | sed -n 's/.*"order_id":\([0-9]*\).*/\1/p' | head -1)"
+check "  ... and a rule of the shop's own still names what it caught there" \
+    "$(wp wc order_note list "${order:-0}" --field=note --user=admin 2>&1)" "placed through Residential proxies"
+eject checkout-rule
 wp option delete vpndetection_diagnostics > /dev/null 2>&1 || true
 settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas checkout block),${skip},\"min_hits\":3}"
 check "an order with every signal passed over goes through" "$(checkout 5.6.7.13)" '"order_id":[0-9]+'
