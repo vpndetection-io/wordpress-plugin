@@ -191,6 +191,27 @@ final class SignalsTest extends TestCase
         $this->assertTrue(Condition::matches(Signals::condition($proxies, 3, $notRelay), $notRelay), 'a proxy that is no relay still matches');
     }
 
+    public function testAShopCanLetAPhoneCarriersAddressPastTheProxies(): void
+    {
+        $picked = ['pubproxy', 'resproxy', 'mobproxy', 'dcproxy', 'ispproxy', 'tor', 'country'];
+        $shared = new Result(ip: '85.255.232.1', isVpn: false, isBogon: false, isCarrier: true, isResproxy: true);
+        $this->assertSame($picked, Signals::checkout($picked, $shared, false));
+        $this->assertSame(['tor', 'country'], Signals::checkout($picked, $shared, true));
+        foreach ([false, null] as $carrier) {
+            $other = new Result(ip: '76.38.14.211', isVpn: false, isBogon: false, isCarrier: $carrier, isResproxy: true);
+            $this->assertSame($picked, Signals::checkout($picked, $other, true));
+        }
+    }
+
+    public function testAnOrderFromAVpnIsNotJudgedAsHosting(): void
+    {
+        $vpn = new Result(ip: '45.83.91.1', isVpn: true, isBogon: false, isHosting: true);
+        $this->assertSame(['vpn'], Signals::checkout(['vpn', 'hosting'], $vpn, false));
+        $this->assertSame([], Signals::checkout(['hosting'], $vpn, false));
+        $server = new Result(ip: '5.6.7.12', isVpn: false, isBogon: false, isHosting: true);
+        $this->assertSame(['hosting'], Signals::checkout(['hosting'], $server, true));
+    }
+
     public function testCountries(): void
     {
         $sweden = new Result(ip: '45.83.91.1', isVpn: false, isBogon: false, location: new Location(country: 'SE'));

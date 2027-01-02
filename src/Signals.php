@@ -58,8 +58,29 @@ final class Signals
     /** Signals a pool sighting count applies to, where one sighting can be a shared address. */
     public const COUNTED = ['resproxy', 'mobproxy', 'dcproxy'];
 
+    private const PROXIES = ['pubproxy', 'resproxy', 'mobproxy', 'dcproxy', 'ispproxy'];
+
     /** Signals a relay's answer is spared: its shared exits sit on hosting networks, and proxy users pass through them too. */
-    public const NOT_FOR_RELAYS = ['hosting', 'pubproxy', 'resproxy', 'mobproxy', 'dcproxy', 'ispproxy'];
+    public const NOT_FOR_RELAYS = ['hosting', ...self::PROXIES];
+
+    /**
+     * The signals an order is judged by. A VPN's server sits on a hosting network, so the VPN signal alone judges
+     * it. A shop can also pass over the proxy signals on an address the answer confirms is a phone carrier's,
+     * which many people share.
+     *
+     * @param list<string> $signals
+     * @return list<string>
+     */
+    public static function checkout(array $signals, Result $answer, bool $skipCarrierProxies): array
+    {
+        if ($answer->isVpn === true) {
+            $signals = array_diff($signals, ['hosting']);
+        }
+        if ($skipCarrierProxies && $answer->isCarrier === true) {
+            $signals = array_diff($signals, self::PROXIES);
+        }
+        return array_values($signals);
+    }
 
     /** @return list<string> */
     public static function keys(): array

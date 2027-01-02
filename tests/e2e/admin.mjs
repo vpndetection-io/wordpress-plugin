@@ -86,6 +86,17 @@ try {
     await page.goto(`${site}/wp-admin/options-general.php?page=vpndetection`);
     check('  ... where the settings show it', (await page.inputValue('#vpnd-allowlist')).includes('# the office'));
 
+    // After the screenshots, so the listing's pictures stay as they are.
+    const carrier = page.locator('input[name$="[checkout_skip_carrier_proxies]"]');
+    if (await page.isVisible('#vpnd-checkout')) {
+        await page.selectOption('#vpnd-checkout', 'hold');
+        check('checkout offers the carrier exception, unticked', await carrier.isVisible() && !(await carrier.isChecked()));
+        await carrier.check();
+        await page.click('#submit');
+        await page.waitForSelector('text=Settings saved.');
+        check('  ... and keeps it once ticked', await carrier.isChecked());
+    }
+
     if (order) {
         await page.goto(`${site}/wp-admin/admin.php?page=wc-orders&action=edit&id=${order}`);
         if (!(await page.isVisible('.order_notes'))) {

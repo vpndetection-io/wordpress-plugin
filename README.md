@@ -18,10 +18,10 @@ define('VPNDETECTION_API_KEY', 'your-api-key');
 A free key recognizes VPNs, Tor, privacy relays and countries. Say you sell ceramics with WooCommerce and set **Checkout** to **Hold the order for review**. An order that comes through NordVPN is paid as usual, then waits **On hold** with this note:
 
 ```text
-VPNDetection: placed through VPNs (nordvpn), Hosting and cloud servers, from 37.120.211.123. Held for review: it stays On hold instead of going to Processing.
+VPNDetection: placed through VPNs (nordvpn), from 37.120.211.123. Held for review: it stays On hold instead of going to Processing.
 ```
 
-The service's name and the hosting network are there because this shop has [a paid plan that answers them](https://vpndetection.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin).
+The service's name is there because this shop has [a paid plan that answers it](https://vpndetection.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin).
 
 ## Check that it sees your visitors and not your proxy
 
@@ -64,6 +64,8 @@ Under **What to block**, VPNs, Tor, hosting networks and the public, residential
 
 - **Leave Privacy relays unticked.** That is where people with iCloud Private Relay on their iPhone show up, along with [offices behind a company gateway](https://docs.vpndetection.io/guides/relays?utm_source=readme&utm_medium=referral&utm_campaign=wordpress-plugin). They then get in even if their address belongs to a hosting network or was seen in a proxy pool.
 - **Residential proxies also catches people on phones.** A phone network puts a crowd behind one address, and a single phone in it that works for a proxy service is enough. Hold or log here rather than refuse, or use the first filter further down. **Proxy sightings**, under **Advanced**, waits until an address has been seen that many times, but on a key that doesn't answer each proxy's details any number above 1 stops these proxies from matching at all.
+- **Checkout can let phone carriers past.** Tick **Let phone carrier addresses past the proxy signals** under **Checkout** and an address that VPNDetection confirms is a carrier's isn't held or refused there for being a proxy. It's off at first, since a carrier's home internet passes too, and it takes a paid plan that includes it. VPNs and Tor still count, and no other area changes.
+- **A VPN isn't hosting at checkout.** VPN servers sit in datacenters, but an order is held or refused for one only when **VPNs** is ticked.
 - **Countries** takes two-letter codes and tells the visitor that the site isn't available there. Tick VPNs too, or a VPN gets them round it.
 - **Forged crawlers** refuses a visitor who claims to be Googlebot from an address that Google doesn't use. It's off at first.
 

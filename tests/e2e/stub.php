@@ -149,6 +149,24 @@ switch ($ip) {
         $flags['is_resproxy'] = true;
         $details['resproxy'] = $proxy(2);
         break;
+    case '5.6.7.10':
+        $flags['is_resproxy'] = $flags['is_carrier'] = true;
+        $details['resproxy'] = $proxy(2);
+        break;
+    case '5.6.7.11':
+        // A proxy whose answer says nothing of a carrier.
+        $flags['is_resproxy'] = true;
+        $details['resproxy'] = $proxy(2);
+        unset($flags['is_carrier']);
+        break;
+    case '5.6.7.12':
+        $flags['is_hosting'] = true;
+        break;
+    case '5.6.7.13':
+        // A carrier's proxy with no sightings in the answer, as below the top plan.
+        $flags['is_resproxy'] = $flags['is_carrier'] = true;
+        unset($details['resproxy']);
+        break;
     case '5.6.7.9':
         $flags['is_smtp'] = true;
         $details['smtp'] = [

@@ -724,6 +724,28 @@ out="$(checkout "$CLEAN")"
 order="$(sed -n 's/.*"order_id":\([0-9]*\).*/\1/p' <<< "$out" | head -1)"
 check "a clean buyer's order goes to Processing" "$(wp wc shop_order get "${order:-0}" --field=status --user=admin 2>&1)" "^processing$"
 
+# 5.6.7.10 is a proxy on a phone carrier, .11 a proxy with no carrier flag, .12 a server and .13 as .10 with no sightings.
+settings "{\"signals\":[\"hosting\",\"resproxy\"],\"areas\":$(areas checkout block)}"
+check "a carrier's proxy is refused while the exception is off" "$(checkout 5.6.7.10)" "vpndetection_blocked"
+check "hosting alone lets a VPN buyer order" "$(checkout "$VPN")" '"order_id":[0-9]+'
+check "  ... and still refuses a server that is no VPN" "$(checkout 5.6.7.12)" "vpndetection_blocked"
+inject checkout-rule "add_filter('vpndetection_condition', static fn (\$rule, \$area, \$signals) => in_array('hosting', \$signals, true) ? [['isVpn' => true]] : \$rule, 10, 3);"
+check "a rule of the shop's own still gets the signals it picked" "$(checkout "$VPN")" "vpndetection_blocked"
+eject checkout-rule
+skip="\"checkout_skip_carrier_proxies\":true"
+settings "{\"signals\":[\"resproxy\",\"tor\"],\"areas\":$(areas checkout block),${skip}}"
+check "the exception lets a carrier's proxy order" "$(checkout 5.6.7.10)" '"order_id":[0-9]+'
+check "  ... but no proxy off a carrier" "$(checkout "$RESPROXY")" "vpndetection_blocked"
+check "  ... nor one whose answer has no carrier flag" "$(checkout 5.6.7.11)" "vpndetection_blocked"
+check "  ... and Tor is still refused" "$(checkout 185.220.101.1)" "vpndetection_blocked"
+wp option delete vpndetection_diagnostics > /dev/null 2>&1 || true
+settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas checkout block),${skip},\"min_hits\":3}"
+check "an order with every signal passed over goes through" "$(checkout 5.6.7.13)" '"order_id":[0-9]+'
+check "  ... and the settings still hear that sightings can't be counted" \
+    "$(wp option get vpndetection_diagnostics --format=json 2>&1)" '"gaps":\{"signals":\["resproxy"\]'
+settings "{\"signals\":[\"resproxy\"],\"areas\":$(areas login block),${skip}}"
+check "the checkout exception leaves sign-in alone" "$(visit 5.6.7.10 http://wp/wp-login.php -d 'log=x&pwd=y')" "$MESSAGE"
+
 echo "==> the activity log"
 check "rows count repeats rather than growing" "$(wp db query "SELECT MAX(hits) FROM wp_vpndetection_activity" --skip-column-names)" "^[2-9]|^[1-9][0-9]+"
 # One visitor's signals change within the hour: the row takes the second verdict's provider, not the first's.

@@ -35,6 +35,7 @@ final class Settings
         'min_hits' => 1,
         'areas' => [],
         'admins_sign_in' => true,
+        'checkout_skip_carrier_proxies' => false,
         'pages_scope' => 'site',
         'pages_post_types' => [],
         'pages_paths' => '',
@@ -171,6 +172,7 @@ final class Settings
             ];
         }
         $out['admins_sign_in'] = !empty($input['admins_sign_in']);
+        $out['checkout_skip_carrier_proxies'] = !empty($input['checkout_skip_carrier_proxies']);
         $out['pages_scope'] = ($input['pages_scope'] ?? '') === 'selected' ? 'selected' : 'site';
         $types = array_map('sanitize_key', (array) ($input['pages_post_types'] ?? []));
         $out['pages_post_types'] = array_values(array_intersect($types, get_post_types(['public' => true])));

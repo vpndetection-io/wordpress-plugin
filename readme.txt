@@ -21,7 +21,7 @@ VPN detection for WordPress: block or hold sign-ins, sign-ups, comments, forms, 
 * Password resets, on WordPress and WooCommerce.
 * Comments: block them, hold them for moderation or mark them as spam.
 * Contact forms: Contact Form 7, WPForms, Forminator, Ninja Forms, Fluent Forms and Formidable Forms.
-* WooCommerce checkout, classic and block: refuse the order, or take it and hold it for review, with a note on the order saying what the connection was.
+* WooCommerce checkout, classic and block: refuse the order, or take it and hold it for review, with a note on the order saying what the connection was. Phone networks put many buyers behind one address, so checkout can also let a confirmed carrier address past the proxy signals. That's off until you tick it, and takes a paid plan that includes it.
 * Pages: the whole site, or the post types and paths you choose, with a message or a redirect.
 
 = 👀 Watch before it blocks =

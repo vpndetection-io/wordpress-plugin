@@ -269,7 +269,12 @@ final class Detector
     {
         $minHits = (int) $this->settings->get('min_hits');
         $countries = $this->settings->countries();
-        $condition = Signals::condition($signals, $minHits, $result, $countries);
+        // A checkout exception drops signals from this order's built-in rule alone. The filter and the plan
+        // warnings still get every signal the shop picked.
+        $builtIn = $area === 'checkout'
+            ? Signals::checkout($signals, $result, (bool) $this->settings->get('checkout_skip_carrier_proxies'))
+            : $signals;
+        $condition = Signals::condition($builtIn, $minHits, $result, $countries);
         /**
          * Filters the rule an area blocks on, in the PHP SDK's condition format.
          *
@@ -278,20 +283,23 @@ final class Detector
          * @param list<string> $signals
          */
         $condition = apply_filters('vpndetection_condition', $condition, $area, $signals);
-        if (!is_array($condition) || $condition === []) {
+        // A rule that a checkout exception emptied still has plan warnings to keep.
+        if (!is_array($condition) || ($condition === [] && $builtIn === $signals)) {
             return null;
         }
         try {
-            Condition::validate($condition);
+            if ($condition !== []) {
+                Condition::validate($condition);
+            }
         } catch (InvalidArgumentException) {
             return null;
         }
         $this->keep(fn () => $this->notePlanGaps($signals, $minHits, $result, $countries));
-        if (!Condition::matches($condition, $result)) {
+        if ($condition === [] || !Condition::matches($condition, $result)) {
             return null;
         }
         $matched = [];
-        foreach ($signals as $signal) {
+        foreach ($builtIn as $signal) {
             $one = Signals::one($signal, $minHits, $result, $countries);
             if ($one !== null && Condition::matches([$one], $result)) {
                 $matched[] = $signal;

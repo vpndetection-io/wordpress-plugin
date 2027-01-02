@@ -382,7 +382,7 @@ final class Page
             } else {
                 printf('<p class="vpnd-warn">%s</p>', esc_html(sprintf(
                     /* translators: %s: what the connection is, such as "VPNs, Hosting and cloud servers". */
-                    __('Your connection counts as: %s. An area set to block these blocks you too, except sign-in while administrators can always sign in. Put your address on the allowlist to be safe.', 'vpndetection'),
+                    __('Your connection counts as: %s. An area set to block these can block you too. See the exceptions under Sign-in and Checkout, or put your address on the allowlist.', 'vpndetection'),
                     implode(', ', $flagged),
                 )));
             }
@@ -567,6 +567,15 @@ final class Page
         }
         if ($area === 'pages') {
             $this->renderPagesScope($settings);
+        }
+        if ($area === 'checkout') {
+            printf(
+                '<p><label><input type="checkbox" name="%s[checkout_skip_carrier_proxies]" value="1"%s> %s</label><br><span class="description">%s</span></p>',
+                esc_attr(Settings::OPTION),
+                checked((bool) $settings->get('checkout_skip_carrier_proxies'), true, false),
+                esc_html__('Let phone carrier addresses past the proxy signals', 'vpndetection'),
+                esc_html__('Many phones share one carrier address, and one proxy app can mark it for all of them. This takes a paid plan that includes it, and a carrier\'s home internet passes too. VPNs and Tor still count.', 'vpndetection'),
+            );
         }
         printf(
             '<p><label><input type="checkbox" class="vpnd-own" name="%s[own_signals]" value="1"%s> %s</label></p>',
