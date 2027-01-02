@@ -2,6 +2,16 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.8.0 - 2027-01-02
+
+### Features
+
+- Tick **Let phone carrier addresses past the proxy signals** under **Checkout** when buyers on a phone network are held or refused because one of them runs a proxy. No proxy signal then counts there on an address that VPNDetection confirms is a carrier's, its home internet connections included. It starts off, and takes a paid plan that includes it ([`18b31fb`](https://github.com/vpndetection-io/wordpress-plugin/commit/18b31fb009f16106716f80ffc6965cbbee72774d)) ([`9b9f136`](https://github.com/vpndetection-io/wordpress-plugin/commit/9b9f1368f2b9aa6b5b964acb3e6ab7004d560147))
+
+### Fixes
+
+- Leave a VPN to the **VPNs** signal at checkout. With **Hosting and cloud servers** ticked and **VPNs** not, an order from a VPN was still held or refused. Tick **VPNs** to keep stopping those ([`18b31fb`](https://github.com/vpndetection-io/wordpress-plugin/commit/18b31fb009f16106716f80ffc6965cbbee72774d))
+
 ## 1.7.4 - 2026-12-31
 
 ### Fixes

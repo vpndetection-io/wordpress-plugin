@@ -4,7 +4,7 @@ Tags: vpn, proxy, tor, woocommerce, spam
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.7.4
+Stable tag: 1.8.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -94,6 +94,10 @@ It sends visitors' IP addresses to VPNDetection for the areas you turn on, and a
 3. A held WooCommerce order and its note.
 
 == Changelog ==
+
+= 1.8.0 =
+* New under Checkout, off until you tick it: Let phone carrier addresses past the proxy signals, so one buyer's proxy app doesn't hold the orders of everybody on the same phone network address. It takes a paid plan that includes it, and a carrier's home internet passes too.
+* At checkout, Hosting and cloud servers no longer catches an order from a VPN. To keep stopping those, tick VPNs.
 
 = 1.7.4 =
 * The bundled VPNDetection library is up to date. It refuses an API address written so that your key would go to another host.
